@@ -39,7 +39,7 @@
       "type": "object"
     },
     "extraEnvVars": {
-      "description": "Array with extra environment variables to add. See \"Settings without a chart value\" below the values table.",
+      "description": "Array with extra environment variables to add. See [Settings without a chart value](#settings-without-a-chart-value).",
       "items": {
         "required": []
       },
@@ -669,14 +669,14 @@
                   }
                 ]
               },
-              "description": "Custom headers to send to the Haal Centraal API, for instance when using a proxy. A value can be a string (sent with every search) or an object with a value per search type. See \"Using KISS with a proxy for BRP / KvK\" below the values table.\u003cbr/\u003eEnv: `HAAL_CENTRAAL_CUSTOM_HEADERS__\u003cheadername\u003e` and `HAAL_CENTRAAL_CUSTOM_HEADERS__\u003cheadername\u003e__\u003czoektype\u003e`",
+              "description": "Custom headers to send to the Haal Centraal API, for instance when using a proxy. A value can be a string (sent with every search) or an object with a value per search type. See [Using KISS with a proxy for BRP / KvK](#using-kiss-with-a-proxy-for-brp--kvk).\u003cbr/\u003eEnv: `HAAL_CENTRAAL_CUSTOM_HEADERS__\u003cheadername\u003e` and `HAAL_CENTRAAL_CUSTOM_HEADERS__\u003cheadername\u003e__\u003czoektype\u003e`",
               "required": [],
               "title": "customHeaders",
               "type": "object"
             },
             "userHeaderName": {
               "default": "",
-              "description": "Header name to include the user id to send to the Haal Centraal API, for instance when using a proxy. The value of the claim configured in `settings.oidc.medewerkerIdentificatie.claim` is sent. See \"Using KISS with a proxy for BRP / KvK\" below the values table.\u003cbr/\u003eEnv: `HAAL_CENTRAAL_USER_HEADER_NAME`",
+              "description": "Header name to include the user id to send to the Haal Centraal API, for instance when using a proxy. The value of the claim configured in `settings.oidc.medewerkerIdentificatie.claim` is sent. See [Using KISS with a proxy for BRP / KvK](#using-kiss-with-a-proxy-for-brp--kvk).\u003cbr/\u003eEnv: `HAAL_CENTRAAL_USER_HEADER_NAME`",
               "title": "userHeaderName",
               "type": "string"
             }
@@ -708,7 +708,7 @@
               "additionalProperties": {
                 "type": "string"
               },
-              "description": "Custom headers to send to the KvK API, for instance when using a proxy. See \"Using KISS with a proxy for BRP / KvK\" below the values table.\u003cbr/\u003eEnv: `KVK_CUSTOM_HEADERS__\u003cheadername\u003e`",
+              "description": "Custom headers to send to the KvK API, for instance when using a proxy. See [Using KISS with a proxy for BRP / KvK](#using-kiss-with-a-proxy-for-brp--kvk).\u003cbr/\u003eEnv: `KVK_CUSTOM_HEADERS__\u003cheadername\u003e`",
               "required": [],
               "title": "customHeaders",
               "type": "object"
@@ -731,7 +731,7 @@
           "properties": {
             "baseUrl": {
               "default": "",
-              "description": "URL of the Objects API where the logboek is stored. See \"Logboek configuration\" below the values table.\u003cbr/\u003eEnv: `LOGBOEK_BASE_URL`",
+              "description": "URL of the Objects API where the logboek is stored. See [Logboek configuration](#logboek-configuration).\u003cbr/\u003eEnv: `LOGBOEK_BASE_URL`",
               "minLength": 1,
               "title": "baseUrl",
               "type": "string"
@@ -793,7 +793,7 @@
             },
             "beheerderRole": {
               "default": "",
-              "description": "Name of the role for a Beheerder. Must match the name of the role in the Identity Provider. Default: `Beheerder`. A user with this role can edit Skills, Kanalen, Gespreksresultaten and Contactverzoek formulieren. See the [KISS manual](https://kiss-klantinteractie-servicesysteem.readthedocs.io/nl/stable/manual/manual.html).\u003cbr/\u003eWhen PABC is configured, see \"PABC configuration\" below the values table.\u003cbr/\u003eEnv: `OIDC_BEHEERDER_ROLE`",
+              "description": "Name of the role for a Beheerder. Must match the name of the role in the Identity Provider. Default: `Beheerder`. A user with this role can edit Skills, Kanalen, Gespreksresultaten and Contactverzoek formulieren. See the [KISS manual](https://kiss-klantinteractie-servicesysteem.readthedocs.io/nl/stable/manual/manual.html).\u003cbr/\u003eWhen PABC is configured, see [PABC configuration](#pabc-configuration).\u003cbr/\u003eEnv: `OIDC_BEHEERDER_ROLE`",
               "title": "beheerderRole",
               "type": "string"
             },
@@ -813,13 +813,13 @@
             },
             "kennisbankRole": {
               "default": "",
-              "description": "Name of the role for a Kennisbank employee. Must match the name of the role in the Identity Provider. Default: `Kennisbank`. A user with this role can only search the configured sources (Kennisbank, VAC, Smoelenboek, websites).\u003cbr/\u003eWhen PABC is configured, see \"PABC configuration\" below the values table.\u003cbr/\u003eEnv: `OIDC_KENNISBANK_ROLE`",
+              "description": "Name of the role for a Kennisbank employee. Must match the name of the role in the Identity Provider. Default: `Kennisbank`. A user with this role can only search the configured sources (Kennisbank, VAC, Smoelenboek, websites).\u003cbr/\u003eWhen PABC is configured, see [PABC configuration](#pabc-configuration).\u003cbr/\u003eEnv: `OIDC_KENNISBANK_ROLE`",
               "title": "kennisbankRole",
               "type": "string"
             },
             "klantcontactmedewerkerRole": {
               "default": "",
-              "description": "Name of the role for a Klantcontactmedewerker (KCM). Must match the name of the role in the Identity Provider. Default: `Klantcontactmedewerker`. A user with this role can register contactmomenten and contactverzoeken, and search the sources.\u003cbr/\u003eWhen PABC is configured, see \"PABC configuration\" below the values table.\u003cbr/\u003eEnv: `OIDC_KLANTCONTACTMEDEWERKER_ROLE`",
+              "description": "Name of the role for a Klantcontactmedewerker (KCM). Must match the name of the role in the Identity Provider. Default: `Klantcontactmedewerker`. A user with this role can register contactmomenten and contactverzoeken, and search the sources.\u003cbr/\u003eWhen PABC is configured, see [PABC configuration](#pabc-configuration).\u003cbr/\u003eEnv: `OIDC_KLANTCONTACTMEDEWERKER_ROLE`",
               "title": "klantcontactmedewerkerRole",
               "type": "string"
             },
@@ -851,7 +851,7 @@
             },
             "redacteurRole": {
               "default": "",
-              "description": "Name of the role for a Redacteur. Must match the name of the role in the Identity Provider. Default: `Redacteur`. A user with this role can edit Nieuws- en Werkberichten, Links and VACs (if configured). See the [KISS manual](https://kiss-klantinteractie-servicesysteem.readthedocs.io/nl/stable/manual/manual.html).\u003cbr/\u003eWhen PABC is configured, see \"PABC configuration\" below the values table.\u003cbr/\u003eEnv: `OIDC_REDACTEUR_ROLE`",
+              "description": "Name of the role for a Redacteur. Must match the name of the role in the Identity Provider. Default: `Redacteur`. A user with this role can edit Nieuws- en Werkberichten, Links and VACs (if configured). See the [KISS manual](https://kiss-klantinteractie-servicesysteem.readthedocs.io/nl/stable/manual/manual.html).\u003cbr/\u003eWhen PABC is configured, see [PABC configuration](#pabc-configuration).\u003cbr/\u003eEnv: `OIDC_REDACTEUR_ROLE`",
               "title": "redacteurRole",
               "type": "string"
             }
@@ -883,7 +883,7 @@
             },
             "baseUrl": {
               "default": "",
-              "description": "Base URL of the PABC API, without trailing slash. Example: `https://pabc.mijngemeente.nl`.\u003cbr/\u003eSetting both `baseUrl` and `apiKey` activates the PABC integration. See \"PABC configuration\" below the values table.\u003cbr/\u003eEnv: `PABC_BASE_URL`",
+              "description": "Base URL of the PABC API, without trailing slash. Example: `https://pabc.mijngemeente.nl`.\u003cbr/\u003eSetting both `baseUrl` and `apiKey` activates the PABC integration. See [PABC configuration](#pabc-configuration).\u003cbr/\u003eEnv: `PABC_BASE_URL`",
               "title": "baseUrl",
               "type": "string"
             }
@@ -893,7 +893,7 @@
           "type": "object"
         },
         "registers": {
-          "description": "Configuration for the different sets of registers for e.g. zaken and klantcontacten. See \"Registers configuration\" below the values table for the fields of each set; the file `values.schema.json` of this chart describes the possible configurations.\u003cbr/\u003eEnv: `REGISTERS__\u003cn\u003e__…`",
+          "description": "Configuration for the different sets of registers for e.g. zaken and klantcontacten. See [Registers configuration](#registers-configuration) for the fields of each set; the file `values.schema.json` of this chart describes the possible configurations.\u003cbr/\u003eEnv: `REGISTERS__\u003cn\u003e__…`",
           "items": {
             "allOf": [
               {
@@ -1271,7 +1271,7 @@
               "title": "medewerkers"
             },
             "sharepoint": {
-              "description": "SharePoint sync jobs configuration. One sync job is created per item. See \"SharePoint sync jobs\" below the values table for the fields of each item.",
+              "description": "SharePoint sync jobs configuration. One sync job is created per item. See [SharePoint sync jobs](#sharepoint-sync-jobs) for the fields of each item.",
               "items": {
                 "properties": {
                   "clientId": {
@@ -1376,7 +1376,7 @@
               ]
             },
             "website": {
-              "description": "Website crawler jobs configuration. One crawler job (Elastic Open Crawler) is created per item. See \"Website crawler jobs\" below the values table.",
+              "description": "Website crawler jobs configuration. One crawler job (Elastic Open Crawler) is created per item. See [Website crawler jobs](#website-crawler-jobs).",
               "items": {
                 "properties": {
                   "binaryContentExtractionEnabled": {

@@ -325,7 +325,7 @@ settings:
     # -- (string) Key for the Haal Centraal API.<br/>Env: `HAAL_CENTRAAL_API_KEY`
     # @section -- BRP (Haal Centraal) and KvK
     apiKey: ""
-    # -- (string) Header name to include the user id to send to the Haal Centraal API, for instance when using a proxy. The value of the claim configured in `settings.oidc.medewerkerIdentificatie.claim` is sent. See "Using KISS with a proxy for BRP / KvK" below the values table.<br/>Env: `HAAL_CENTRAAL_USER_HEADER_NAME`
+    # -- (string) Header name to include the user id to send to the Haal Centraal API, for instance when using a proxy. The value of the claim configured in `settings.oidc.medewerkerIdentificatie.claim` is sent. See [Using KISS with a proxy for BRP / KvK](#using-kiss-with-a-proxy-for-brp--kvk).<br/>Env: `HAAL_CENTRAAL_USER_HEADER_NAME`
     # @section -- BRP (Haal Centraal) and KvK
     userHeaderName: ""
     # @schema
@@ -342,7 +342,7 @@ settings:
     #           type: string
     #       required: [RaadpleegMetBurgerservicenummer, ZoekMetGeslachtsnaamEnGeboortedatum, ZoekMetPostcodeEnHuisnummer]
     # @schema
-    # -- (object) Custom headers to send to the Haal Centraal API, for instance when using a proxy. A value can be a string (sent with every search) or an object with a value per search type. See "Using KISS with a proxy for BRP / KvK" below the values table.<br/>Env: `HAAL_CENTRAAL_CUSTOM_HEADERS__<headername>` and `HAAL_CENTRAAL_CUSTOM_HEADERS__<headername>__<zoektype>`
+    # -- (object) Custom headers to send to the Haal Centraal API, for instance when using a proxy. A value can be a string (sent with every search) or an object with a value per search type. See [Using KISS with a proxy for BRP / KvK](#using-kiss-with-a-proxy-for-brp--kvk).<br/>Env: `HAAL_CENTRAAL_CUSTOM_HEADERS__<headername>` and `HAAL_CENTRAAL_CUSTOM_HEADERS__<headername>__<zoektype>`
     # @section -- BRP (Haal Centraal) and KvK
     customHeaders: {}
 
@@ -371,7 +371,7 @@ settings:
     # additionalProperties:
     #   type: string
     # @schema
-    # -- (object) Custom headers to send to the KvK API, for instance when using a proxy. See "Using KISS with a proxy for BRP / KvK" below the values table.<br/>Env: `KVK_CUSTOM_HEADERS__<headername>`
+    # -- (object) Custom headers to send to the KvK API, for instance when using a proxy. See [Using KISS with a proxy for BRP / KvK](#using-kiss-with-a-proxy-for-brp--kvk).<br/>Env: `KVK_CUSTOM_HEADERS__<headername>`
     # @section -- BRP (Haal Centraal) and KvK
     customHeaders: {}
 
@@ -383,7 +383,7 @@ settings:
     # required: true
     # minLength: 1
     # @schema
-    # -- (string) URL of the Objects API where the logboek is stored. See "Logboek configuration" below the values table.<br/>Env: `LOGBOEK_BASE_URL`
+    # -- (string) URL of the Objects API where the logboek is stored. See [Logboek configuration](#logboek-configuration).<br/>Env: `LOGBOEK_BASE_URL`
     # @section -- Logboek (ITA)
     baseUrl: ""
     # @schema
@@ -417,7 +417,7 @@ settings:
     apiKey: ""
 
   pabc:
-    # -- (string) Base URL of the PABC API, without trailing slash. Example: `https://pabc.mijngemeente.nl`.<br/>Setting both `baseUrl` and `apiKey` activates the PABC integration. See "PABC configuration" below the values table.<br/>Env: `PABC_BASE_URL`
+    # -- (string) Base URL of the PABC API, without trailing slash. Example: `https://pabc.mijngemeente.nl`.<br/>Setting both `baseUrl` and `apiKey` activates the PABC integration. See [PABC configuration](#pabc-configuration).<br/>Env: `PABC_BASE_URL`
     # @section -- PABC
     baseUrl: ""
     # -- (string) API key for authentication with PABC (sent as `X-API-KEY` header).<br/>Env: `PABC_API_KEY`
@@ -449,10 +449,10 @@ settings:
     # -- (string) Secret for the OpenID Connect Identity Provider.<br/>Env: `OIDC_CLIENT_SECRET`
     # @section -- Authentication and authorization
     clientSecret: ""
-    # -- (string) Name of the role for a Kennisbank employee. Must match the name of the role in the Identity Provider. Default: `Kennisbank`. A user with this role can only search the configured sources (Kennisbank, VAC, Smoelenboek, websites).<br/>When PABC is configured, see "PABC configuration" below the values table.<br/>Env: `OIDC_KENNISBANK_ROLE`
+    # -- (string) Name of the role for a Kennisbank employee. Must match the name of the role in the Identity Provider. Default: `Kennisbank`. A user with this role can only search the configured sources (Kennisbank, VAC, Smoelenboek, websites).<br/>When PABC is configured, see [PABC configuration](#pabc-configuration).<br/>Env: `OIDC_KENNISBANK_ROLE`
     # @section -- Authentication and authorization
     kennisbankRole: ""
-    # -- (string) Name of the role for a Klantcontactmedewerker (KCM). Must match the name of the role in the Identity Provider. Default: `Klantcontactmedewerker`. A user with this role can register contactmomenten and contactverzoeken, and search the sources.<br/>When PABC is configured, see "PABC configuration" below the values table.<br/>Env: `OIDC_KLANTCONTACTMEDEWERKER_ROLE`
+    # -- (string) Name of the role for a Klantcontactmedewerker (KCM). Must match the name of the role in the Identity Provider. Default: `Klantcontactmedewerker`. A user with this role can register contactmomenten and contactverzoeken, and search the sources.<br/>When PABC is configured, see [PABC configuration](#pabc-configuration).<br/>Env: `OIDC_KLANTCONTACTMEDEWERKER_ROLE`
     # @section -- Authentication and authorization
     klantcontactmedewerkerRole: ""
     # @schema
@@ -475,10 +475,10 @@ settings:
       # <details><summary>More information</summary>Within ZGW, a `medewerkerIdentificatie.identificatie` may not be longer than 24 characters. Use this setting to truncate the value after 24 characters.</details>
       # @section -- Authentication and authorization
       truncate:
-    # -- (string) Name of the role for a Redacteur. Must match the name of the role in the Identity Provider. Default: `Redacteur`. A user with this role can edit Nieuws- en Werkberichten, Links and VACs (if configured). See the [KISS manual](https://kiss-klantinteractie-servicesysteem.readthedocs.io/nl/stable/manual/manual.html).<br/>When PABC is configured, see "PABC configuration" below the values table.<br/>Env: `OIDC_REDACTEUR_ROLE`
+    # -- (string) Name of the role for a Redacteur. Must match the name of the role in the Identity Provider. Default: `Redacteur`. A user with this role can edit Nieuws- en Werkberichten, Links and VACs (if configured). See the [KISS manual](https://kiss-klantinteractie-servicesysteem.readthedocs.io/nl/stable/manual/manual.html).<br/>When PABC is configured, see [PABC configuration](#pabc-configuration).<br/>Env: `OIDC_REDACTEUR_ROLE`
     # @section -- Authentication and authorization
     redacteurRole: ""
-    # -- (string) Name of the role for a Beheerder. Must match the name of the role in the Identity Provider. Default: `Beheerder`. A user with this role can edit Skills, Kanalen, Gespreksresultaten and Contactverzoek formulieren. See the [KISS manual](https://kiss-klantinteractie-servicesysteem.readthedocs.io/nl/stable/manual/manual.html).<br/>When PABC is configured, see "PABC configuration" below the values table.<br/>Env: `OIDC_BEHEERDER_ROLE`
+    # -- (string) Name of the role for a Beheerder. Must match the name of the role in the Identity Provider. Default: `Beheerder`. A user with this role can edit Skills, Kanalen, Gespreksresultaten and Contactverzoek formulieren. See the [KISS manual](https://kiss-klantinteractie-servicesysteem.readthedocs.io/nl/stable/manual/manual.html).<br/>When PABC is configured, see [PABC configuration](#pabc-configuration).<br/>Env: `OIDC_BEHEERDER_ROLE`
     # @section -- Authentication and authorization
     beheerderRole: ""
 
@@ -579,7 +579,7 @@ settings:
   #             required: ["baseUrl", "token"]
   #         required: ["klantinteractie"]
   # @schema
-  # -- (list) Configuration for the different sets of registers for e.g. zaken and klantcontacten. See "Registers configuration" below the values table for the fields of each set; the file `values.schema.json` of this chart describes the possible configurations.<br/>Env: `REGISTERS__<n>__…`
+  # -- (list) Configuration for the different sets of registers for e.g. zaken and klantcontacten. See [Registers configuration](#registers-configuration) for the fields of each set; the file `values.schema.json` of this chart describes the possible configurations.<br/>Env: `REGISTERS__<n>__…`
   # @section -- Registers
   registers: []
 
@@ -727,7 +727,7 @@ settings:
     #       type: string
     #   required: [sourceName, siteUrl, clientId, clientSecret, tenantId]
     # @schema
-    # -- (list) SharePoint sync jobs configuration. One sync job is created per item. See "SharePoint sync jobs" below the values table for the fields of each item.
+    # -- (list) SharePoint sync jobs configuration. One sync job is created per item. See [SharePoint sync jobs](#sharepoint-sync-jobs) for the fields of each item.
     # @section -- Sync jobs
     sharepoint: []
 
@@ -805,7 +805,7 @@ settings:
     #         type: object
     #   required: [domain, sourceName]
     # @schema
-    # -- (list) Website crawler jobs configuration. One crawler job (Elastic Open Crawler) is created per item. See "Website crawler jobs" below the values table.
+    # -- (list) Website crawler jobs configuration. One crawler job (Elastic Open Crawler) is created per item. See [Website crawler jobs](#website-crawler-jobs).
     # @section -- Sync jobs
     website: []
 
@@ -826,7 +826,7 @@ extraVolumeMounts: []
 #    subPath: ca.crt
 #    mountPath: /etc/ssl/certs/my-custom-ca.crt
 
-# -- (list) Array with extra environment variables to add. See "Settings without a chart value" below the values table.
+# -- (list) Array with extra environment variables to add. See [Settings without a chart value](#settings-without-a-chart-value).
 extraEnvVars: []
 # e.g:
 # extraEnvVars:

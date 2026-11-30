@@ -74,18 +74,18 @@ This README is the single source of documentation for the configuration of KISS.
 |-----|------|---------|-------------|
 | settings.haalCentraal.apiKey | string | `""` | Key for the Haal Centraal API.<br/>Env: `HAAL_CENTRAAL_API_KEY` |
 | settings.haalCentraal.baseUrl | string | `""` | URL of the Haal Centraal BRP Personen API.<br/>Example: `https://proefomgeving.haalcentraal.nl/haalcentraal/api`<br/>Env: `HAAL_CENTRAAL_BASE_URL` |
-| settings.haalCentraal.customHeaders | object | `{}` | Custom headers to send to the Haal Centraal API, for instance when using a proxy. A value can be a string (sent with every search) or an object with a value per search type. See "Using KISS with a proxy for BRP / KvK" below the values table.<br/>Env: `HAAL_CENTRAAL_CUSTOM_HEADERS__<headername>` and `HAAL_CENTRAAL_CUSTOM_HEADERS__<headername>__<zoektype>` |
-| settings.haalCentraal.userHeaderName | string | `""` | Header name to include the user id to send to the Haal Centraal API, for instance when using a proxy. The value of the claim configured in `settings.oidc.medewerkerIdentificatie.claim` is sent. See "Using KISS with a proxy for BRP / KvK" below the values table.<br/>Env: `HAAL_CENTRAAL_USER_HEADER_NAME` |
+| settings.haalCentraal.customHeaders | object | `{}` | Custom headers to send to the Haal Centraal API, for instance when using a proxy. A value can be a string (sent with every search) or an object with a value per search type. See [Using KISS with a proxy for BRP / KvK](#using-kiss-with-a-proxy-for-brp--kvk).<br/>Env: `HAAL_CENTRAAL_CUSTOM_HEADERS__<headername>` and `HAAL_CENTRAAL_CUSTOM_HEADERS__<headername>__<zoektype>` |
+| settings.haalCentraal.userHeaderName | string | `""` | Header name to include the user id to send to the Haal Centraal API, for instance when using a proxy. The value of the claim configured in `settings.oidc.medewerkerIdentificatie.claim` is sent. See [Using KISS with a proxy for BRP / KvK](#using-kiss-with-a-proxy-for-brp--kvk).<br/>Env: `HAAL_CENTRAAL_USER_HEADER_NAME` |
 | settings.kvk.apiKey | string | `""` | Key for the KvK API.<br/>Env: `KVK_API_KEY` |
 | settings.kvk.baseUrl | string | `""` | URL of the KvK API to query the Handelsregister. This is the path before the version number.<br/>Example: `https://api.kvk.nl/test/api`<br/>Env: `KVK_BASE_URL` |
-| settings.kvk.customHeaders | object | `{}` | Custom headers to send to the KvK API, for instance when using a proxy. See "Using KISS with a proxy for BRP / KvK" below the values table.<br/>Env: `KVK_CUSTOM_HEADERS__<headername>` |
+| settings.kvk.customHeaders | object | `{}` | Custom headers to send to the KvK API, for instance when using a proxy. See [Using KISS with a proxy for BRP / KvK](#using-kiss-with-a-proxy-for-brp--kvk).<br/>Env: `KVK_CUSTOM_HEADERS__<headername>` |
 | settings.kvk.userHeaderName | string | `""` | Header name to include the user id to send to the KvK API, for instance when using a proxy. The value of the claim configured in `settings.oidc.medewerkerIdentificatie.claim` is sent.<br/>Env: `KVK_USER_HEADER_NAME` |
 
 ### Logboek (ITA)
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| settings.logboek.baseUrl | string | `""` | URL of the Objects API where the logboek is stored. See "Logboek configuration" below the values table.<br/>Env: `LOGBOEK_BASE_URL` |
+| settings.logboek.baseUrl | string | `""` | URL of the Objects API where the logboek is stored. See [Logboek configuration](#logboek-configuration).<br/>Env: `LOGBOEK_BASE_URL` |
 | settings.logboek.objectTypeUrl | string | `""` | URL of the Logboek Object Type.<br/>Example: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/12345678-5ddb-4b1a-a347-e20092031399`<br/>Env: `LOGBOEK_OBJECT_TYPE_URL` |
 | settings.logboek.objectTypeVersion | int | `1` | Version number of the Logboek Object Type.<br/>Env: `LOGBOEK_OBJECT_TYPE_VERSION` |
 | settings.logboek.token | string | `""` | Token for the Objects API for the Logboek.<br/>Env: `LOGBOEK_TOKEN` |
@@ -96,14 +96,14 @@ This README is the single source of documentation for the configuration of KISS.
 |-----|------|---------|-------------|
 | settings.managementInformatie.apiKey | string | `""` | Secret that KISS uses to validate the JWT Token when requesting contactmoment details. See the [managementinformatie chapter of the KISS manual](https://kiss-klantinteractie-servicesysteem.readthedocs.io/nl/stable/manual/managementinformatie.html) on how to use this API.<br/>Env: `MANAGEMENTINFORMATIE_API_KEY` |
 | settings.oidc.authority | string | `""` | URL of the OpenID Connect Identity Provider.<br/>Env: `OIDC_AUTHORITY` |
-| settings.oidc.beheerderRole | string | `""` | Name of the role for a Beheerder. Must match the name of the role in the Identity Provider. Default: `Beheerder`. A user with this role can edit Skills, Kanalen, Gespreksresultaten and Contactverzoek formulieren. See the [KISS manual](https://kiss-klantinteractie-servicesysteem.readthedocs.io/nl/stable/manual/manual.html).<br/>When PABC is configured, see "PABC configuration" below the values table.<br/>Env: `OIDC_BEHEERDER_ROLE` |
+| settings.oidc.beheerderRole | string | `""` | Name of the role for a Beheerder. Must match the name of the role in the Identity Provider. Default: `Beheerder`. A user with this role can edit Skills, Kanalen, Gespreksresultaten and Contactverzoek formulieren. See the [KISS manual](https://kiss-klantinteractie-servicesysteem.readthedocs.io/nl/stable/manual/manual.html).<br/>When PABC is configured, see [PABC configuration](#pabc-configuration).<br/>Env: `OIDC_BEHEERDER_ROLE` |
 | settings.oidc.clientId | string | `""` | Client ID for access to the OpenID Connect Identity Provider.<br/>Env: `OIDC_CLIENT_ID` |
 | settings.oidc.clientSecret | string | `""` | Secret for the OpenID Connect Identity Provider.<br/>Env: `OIDC_CLIENT_SECRET` |
-| settings.oidc.kennisbankRole | string | `""` | Name of the role for a Kennisbank employee. Must match the name of the role in the Identity Provider. Default: `Kennisbank`. A user with this role can only search the configured sources (Kennisbank, VAC, Smoelenboek, websites).<br/>When PABC is configured, see "PABC configuration" below the values table.<br/>Env: `OIDC_KENNISBANK_ROLE` |
-| settings.oidc.klantcontactmedewerkerRole | string | `""` | Name of the role for a Klantcontactmedewerker (KCM). Must match the name of the role in the Identity Provider. Default: `Klantcontactmedewerker`. A user with this role can register contactmomenten and contactverzoeken, and search the sources.<br/>When PABC is configured, see "PABC configuration" below the values table.<br/>Env: `OIDC_KLANTCONTACTMEDEWERKER_ROLE` |
+| settings.oidc.kennisbankRole | string | `""` | Name of the role for a Kennisbank employee. Must match the name of the role in the Identity Provider. Default: `Kennisbank`. A user with this role can only search the configured sources (Kennisbank, VAC, Smoelenboek, websites).<br/>When PABC is configured, see [PABC configuration](#pabc-configuration).<br/>Env: `OIDC_KENNISBANK_ROLE` |
+| settings.oidc.klantcontactmedewerkerRole | string | `""` | Name of the role for a Klantcontactmedewerker (KCM). Must match the name of the role in the Identity Provider. Default: `Klantcontactmedewerker`. A user with this role can register contactmomenten and contactverzoeken, and search the sources.<br/>When PABC is configured, see [PABC configuration](#pabc-configuration).<br/>Env: `OIDC_KLANTCONTACTMEDEWERKER_ROLE` |
 | settings.oidc.medewerkerIdentificatie.claim | string | `""` | The claim used to identify the medewerker in the registers. Default: `email`.<br/>Env: `OIDC_MEDEWERKER_IDENTIFICATIE_CLAIM` <details><summary>More information</summary>When writing data to e.g. Open Klant or Open Zaak, a `medewerkerIdentificatie.identificatie` is required. Municipalities use different values for this. When integrating with e.g. the e-Suite, this must contain the e-Suite username of the logged in KCM.</details> |
 | settings.oidc.medewerkerIdentificatie.truncate | int,null | `nil` | Optional maximum number of characters of the claim, after which it is truncated. Must be a number (not quoted), for example `24`. Default: no truncation.<br/>Env: `OIDC_MEDEWERKER_IDENTIFICATIE_TRUNCATE` <details><summary>More information</summary>Within ZGW, a `medewerkerIdentificatie.identificatie` may not be longer than 24 characters. Use this setting to truncate the value after 24 characters.</details> |
-| settings.oidc.redacteurRole | string | `""` | Name of the role for a Redacteur. Must match the name of the role in the Identity Provider. Default: `Redacteur`. A user with this role can edit Nieuws- en Werkberichten, Links and VACs (if configured). See the [KISS manual](https://kiss-klantinteractie-servicesysteem.readthedocs.io/nl/stable/manual/manual.html).<br/>When PABC is configured, see "PABC configuration" below the values table.<br/>Env: `OIDC_REDACTEUR_ROLE` |
+| settings.oidc.redacteurRole | string | `""` | Name of the role for a Redacteur. Must match the name of the role in the Identity Provider. Default: `Redacteur`. A user with this role can edit Nieuws- en Werkberichten, Links and VACs (if configured). See the [KISS manual](https://kiss-klantinteractie-servicesysteem.readthedocs.io/nl/stable/manual/manual.html).<br/>When PABC is configured, see [PABC configuration](#pabc-configuration).<br/>Env: `OIDC_REDACTEUR_ROLE` |
 
 ### Organisation
 
@@ -116,13 +116,13 @@ This README is the single source of documentation for the configuration of KISS.
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | settings.pabc.apiKey | string | `""` | API key for authentication with PABC (sent as `X-API-KEY` header).<br/>Env: `PABC_API_KEY` |
-| settings.pabc.baseUrl | string | `""` | Base URL of the PABC API, without trailing slash. Example: `https://pabc.mijngemeente.nl`.<br/>Setting both `baseUrl` and `apiKey` activates the PABC integration. See "PABC configuration" below the values table.<br/>Env: `PABC_BASE_URL` |
+| settings.pabc.baseUrl | string | `""` | Base URL of the PABC API, without trailing slash. Example: `https://pabc.mijngemeente.nl`.<br/>Setting both `baseUrl` and `apiKey` activates the PABC integration. See [PABC configuration](#pabc-configuration).<br/>Env: `PABC_BASE_URL` |
 
 ### Registers
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| settings.registers | list | `[]` | Configuration for the different sets of registers for e.g. zaken and klantcontacten. See "Registers configuration" below the values table for the fields of each set; the file `values.schema.json` of this chart describes the possible configurations.<br/>Env: `REGISTERS__<n>__…` |
+| settings.registers | list | `[]` | Configuration for the different sets of registers for e.g. zaken and klantcontacten. See [Registers configuration](#registers-configuration) for the fields of each set; the file `values.schema.json` of this chart describes the possible configurations.<br/>Env: `REGISTERS__<n>__…` |
 
 ### Sync jobs
 
@@ -141,12 +141,12 @@ This README is the single source of documentation for the configuration of KISS.
 | settings.syncJobs.medewerkers.clientSecret | string | `""` | Client Secret for the Objects API for medewerkers. Leave `token` empty if you use a Client ID and Client Secret. Use this if you're connecting with the podiumd-adapter.<br/>Env: `MEDEWERKER_OBJECTEN_CLIENT_SECRET` |
 | settings.syncJobs.medewerkers.objectTypeUrl | string | `""` | URL of the Medewerker Object Type.<br/>Example: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/f83fdc48-5ddb-4b1a-a347-e20092031399`<br/>Env: `MEDEWERKER_OBJECT_TYPE_URL` |
 | settings.syncJobs.medewerkers.token | string | `""` | Token for the Objects API for medewerkers (Smoelenboek). Leave `clientId` and `clientSecret` empty if you use a token, never use both (if both are set, the client ID and secret are used). Don't use this if you're connecting with the podiumd-adapter.<br/>Env: `MEDEWERKER_OBJECTEN_TOKEN` |
-| settings.syncJobs.sharepoint | list | `[]` | SharePoint sync jobs configuration. One sync job is created per item. See "SharePoint sync jobs" below the values table for the fields of each item. |
+| settings.syncJobs.sharepoint | list | `[]` | SharePoint sync jobs configuration. One sync job is created per item. See [SharePoint sync jobs](#sharepoint-sync-jobs) for the fields of each item. |
 | settings.syncJobs.vac.baseUrl | string | `""` | URL of the Objects API for VACs.<br/>Example: `https://objectenregister.mijngemeente.nl`<br/>Env: `VAC_OBJECTEN_BASE_URL` |
 | settings.syncJobs.vac.objectTypeUrl | string | `""` | URL of the VAC Object Type.<br/>Example: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/f83fdc48-5ddb-4b1a-a347-e20092031399`<br/>Env: `VAC_OBJECT_TYPE_URL` |
 | settings.syncJobs.vac.objectTypeVersion | int | `1` | Version number of the VAC Object Type. When `manageFromKiss` is `true`, KISS writes VACs to the Objects API and must send the version of the object type. Which version is the most recent can differ per municipality.<br/>Env: `VAC_OBJECT_TYPE_VERSION` |
 | settings.syncJobs.vac.token | string | `""` | Token for the Objects API for VACs. When `manageFromKiss` is `true`, this token needs read and write permissions.<br/>Env: `VAC_OBJECTEN_TOKEN` |
-| settings.syncJobs.website | list | `[]` | Website crawler jobs configuration. One crawler job (Elastic Open Crawler) is created per item. See "Website crawler jobs" below the values table. |
+| settings.syncJobs.website | list | `[]` | Website crawler jobs configuration. One crawler job (Elastic Open Crawler) is created per item. See [Website crawler jobs](#website-crawler-jobs). |
 
 ### Other Values
 
@@ -158,7 +158,7 @@ This README is the single source of documentation for the configuration of KISS.
 | autoscaling.minReplicas | int | `1` |  |
 | autoscaling.targetCPUUtilizationPercentage | int | `80` |  |
 | autoscaling.targetMemoryUtilizationPercentage | int | `80` |  |
-| extraEnvVars | list | `[]` | Array with extra environment variables to add. See "Settings without a chart value" below the values table. |
+| extraEnvVars | list | `[]` | Array with extra environment variables to add. See [Settings without a chart value](#settings-without-a-chart-value). |
 | extraIngress | list | `[]` | Specify extra ingresses, for example if you have multiple ingress classes |
 | extraVolumeMounts | list | `[]` | Optionally specify extra list of additional volumeMounts, for example to trust extra ca certificates. |
 | extraVolumes | list | `[]` | Optionally specify extra list of additional volumes, for example to trust extra ca certificates. |
