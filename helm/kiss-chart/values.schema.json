@@ -375,21 +375,21 @@
           "properties": {
             "baseUrl": {
               "default": "",
-              "description": "URL of the Objects API for afdelingen.\u003cbr/\u003eExample: `https://objectenregister.mijngemeente.nl`\u003cbr/\u003eEnv: `AFDELINGEN_BASE_URL`",
+              "description": "**Required.** URL of the Objects API for afdelingen.\u003cbr/\u003eExample: `https://objectenregister.mijngemeente.nl`\u003cbr/\u003eEnv: `AFDELINGEN_BASE_URL`",
               "minLength": 1,
               "title": "baseUrl",
               "type": "string"
             },
             "objectTypeUrl": {
               "default": "",
-              "description": "URL of the afdelingen Object Type.\u003cbr/\u003eExample: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/f83fdc48-5ddb-4b1a-a347-e20092031399`\u003cbr/\u003eEnv: `AFDELINGEN_OBJECT_TYPE_URL`",
+              "description": "**Required.** URL of the afdelingen Object Type.\u003cbr/\u003eExample: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/f83fdc48-5ddb-4b1a-a347-e20092031399`\u003cbr/\u003eEnv: `AFDELINGEN_OBJECT_TYPE_URL`",
               "minLength": 1,
               "title": "objectTypeUrl",
               "type": "string"
             },
             "token": {
               "default": "",
-              "description": "Token of the Objects API for afdelingen.\u003cbr/\u003eEnv: `AFDELINGEN_TOKEN`",
+              "description": "**Required.** Token of the Objects API for afdelingen.\u003cbr/\u003eEnv: `AFDELINGEN_TOKEN`",
               "minLength": 1,
               "title": "token",
               "type": "string"
@@ -429,21 +429,21 @@
           "properties": {
             "host": {
               "default": "",
-              "description": "Host of the database used by KISS.\u003cbr/\u003eEnv: `POSTGRES_HOST`",
+              "description": "**Required.** Host of the database used by KISS.\u003cbr/\u003eEnv: `POSTGRES_HOST`",
               "minLength": 1,
               "title": "host",
               "type": "string"
             },
             "name": {
               "default": "",
-              "description": "Name of the PostgreSQL database used by KISS.\u003cbr/\u003eEnv: `POSTGRES_DB`",
+              "description": "**Required.** Name of the PostgreSQL database used by KISS.\u003cbr/\u003eEnv: `POSTGRES_DB`",
               "minLength": 1,
               "title": "name",
               "type": "string"
             },
             "password": {
               "default": "",
-              "description": "Password of the database user.\u003cbr/\u003eEnv: `POSTGRES_PASSWORD`",
+              "description": "**Required.** Password of the database user.\u003cbr/\u003eEnv: `POSTGRES_PASSWORD`",
               "minLength": 1,
               "title": "password",
               "type": "string"
@@ -456,7 +456,7 @@
             },
             "username": {
               "default": "",
-              "description": "Username for KISS to access the database.\u003cbr/\u003eEnv: `POSTGRES_USER`",
+              "description": "**Required.** Username for KISS to access the database.\u003cbr/\u003eEnv: `POSTGRES_USER`",
               "minLength": 1,
               "title": "username",
               "type": "string"
@@ -475,7 +475,7 @@
           "properties": {
             "baseUrl": {
               "default": "",
-              "description": "The URL for Elasticsearch. Used by KISS and by the sync jobs.\u003cbr/\u003eExample: `https://kiss-es-http:9200`\u003cbr/\u003eEnv: `ELASTIC_BASE_URL`",
+              "description": "**Required.** The URL for Elasticsearch. Used by KISS and by the sync jobs.\u003cbr/\u003eExample: `https://kiss-es-http:9200`\u003cbr/\u003eEnv: `ELASTIC_BASE_URL`",
               "minLength": 1,
               "title": "baseUrl",
               "type": "string"
@@ -497,7 +497,7 @@
             },
             "password": {
               "default": "",
-              "description": "Password to log in to Elasticsearch.\u003cbr/\u003eEnv: `ELASTIC_PASSWORD` \u003cdetails\u003e\u003csummary\u003eMore information\u003c/summary\u003eIf you use [ECK](https://www.elastic.co/guide/en/cloud-on-k8s/current/k8s-overview.html), you can find the password of the default user with `kubectl get secret kiss-es-elastic-user -o go-template='{{.data.elastic \\| base64decode}}'`\u003c/details\u003e",
+              "description": "**Required.** Password to log in to Elasticsearch.\u003cbr/\u003eEnv: `ELASTIC_PASSWORD` \u003cdetails\u003e\u003csummary\u003eMore information\u003c/summary\u003eIf you use [ECK](https://www.elastic.co/guide/en/cloud-on-k8s/current/k8s-overview.html), you can find the password of the default user with `kubectl get secret kiss-es-elastic-user -o go-template='{{.data.elastic \\| base64decode}}'`\u003c/details\u003e",
               "minLength": 1,
               "title": "password",
               "type": "string"
@@ -510,7 +510,7 @@
             },
             "username": {
               "default": "",
-              "description": "Username to log in to Elasticsearch. This can be the default root user `elastic`, or a user you created yourself.\u003cbr/\u003eEnv: `ELASTIC_USERNAME`",
+              "description": "**Required.** Username to log in to Elasticsearch. This can be the default root user `elastic`, or a user you created yourself.\u003cbr/\u003eEnv: `ELASTIC_USERNAME`",
               "minLength": 1,
               "title": "username",
               "type": "string"
@@ -534,7 +534,7 @@
             },
             "host": {
               "default": "",
-              "description": "Address of the mail server.\u003cbr/\u003eEnv: `EMAIL_HOST`",
+              "description": "**Required.** Address of the mail server.\u003cbr/\u003eEnv: `EMAIL_HOST`",
               "minLength": 1,
               "title": "host",
               "type": "string"
@@ -568,14 +568,14 @@
           "properties": {
             "emailFrom": {
               "default": "",
-              "description": "From address of the feedback email. A KCM can give feedback on a kennisartikel from KISS; this feedback is emailed to one central address.\u003cbr/\u003eEnv: `FEEDBACK_EMAIL_FROM`",
+              "description": "**Required.** From address of the feedback email. A KCM can give feedback on a kennisartikel from KISS; this feedback is emailed to one central address.\u003cbr/\u003eEnv: `FEEDBACK_EMAIL_FROM`",
               "minLength": 1,
               "title": "emailFrom",
               "type": "string"
             },
             "emailTo": {
               "default": "",
-              "description": "Address where the feedback email should be sent.\u003cbr/\u003eEnv: `FEEDBACK_EMAIL_TO`",
+              "description": "**Required.** Address where the feedback email should be sent.\u003cbr/\u003eEnv: `FEEDBACK_EMAIL_TO`",
               "minLength": 1,
               "title": "emailTo",
               "type": "string"
@@ -592,21 +592,21 @@
           "properties": {
             "baseUrl": {
               "default": "",
-              "description": "URL of the Objects API for groepen.\u003cbr/\u003eExample: `https://objectenregister.mijngemeente.nl`\u003cbr/\u003eEnv: `GROEPEN_BASE_URL`",
+              "description": "**Required.** URL of the Objects API for groepen.\u003cbr/\u003eExample: `https://objectenregister.mijngemeente.nl`\u003cbr/\u003eEnv: `GROEPEN_BASE_URL`",
               "minLength": 1,
               "title": "baseUrl",
               "type": "string"
             },
             "objectTypeUrl": {
               "default": "",
-              "description": "URL of the groepen Object Type.\u003cbr/\u003eExample: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/f83fdc48-5ddb-4b1a-a347-e20092031399`\u003cbr/\u003eEnv: `GROEPEN_OBJECT_TYPE_URL`",
+              "description": "**Required.** URL of the groepen Object Type.\u003cbr/\u003eExample: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/f83fdc48-5ddb-4b1a-a347-e20092031399`\u003cbr/\u003eEnv: `GROEPEN_OBJECT_TYPE_URL`",
               "minLength": 1,
               "title": "objectTypeUrl",
               "type": "string"
             },
             "token": {
               "default": "",
-              "description": "Token of the Objects API for groepen.\u003cbr/\u003eEnv: `GROEPEN_TOKEN`",
+              "description": "**Required.** Token of the Objects API for groepen.\u003cbr/\u003eEnv: `GROEPEN_TOKEN`",
               "minLength": 1,
               "title": "token",
               "type": "string"
@@ -630,14 +630,14 @@
           "properties": {
             "apiKey": {
               "default": "",
-              "description": "Key for the Haal Centraal API.\u003cbr/\u003eEnv: `HAAL_CENTRAAL_API_KEY`",
+              "description": "**Required.** Key for the Haal Centraal API.\u003cbr/\u003eEnv: `HAAL_CENTRAAL_API_KEY`",
               "minLength": 1,
               "title": "apiKey",
               "type": "string"
             },
             "baseUrl": {
               "default": "",
-              "description": "URL of the Haal Centraal BRP Personen API.\u003cbr/\u003eExample: `https://proefomgeving.haalcentraal.nl/haalcentraal/api`\u003cbr/\u003eEnv: `HAAL_CENTRAAL_BASE_URL`",
+              "description": "**Required.** URL of the Haal Centraal BRP Personen API.\u003cbr/\u003eExample: `https://proefomgeving.haalcentraal.nl/haalcentraal/api`\u003cbr/\u003eEnv: `HAAL_CENTRAAL_BASE_URL`",
               "minLength": 1,
               "title": "baseUrl",
               "type": "string"
@@ -692,14 +692,14 @@
           "properties": {
             "apiKey": {
               "default": "",
-              "description": "Key for the KvK API.\u003cbr/\u003eEnv: `KVK_API_KEY`",
+              "description": "**Required.** Key for the KvK API.\u003cbr/\u003eEnv: `KVK_API_KEY`",
               "minLength": 1,
               "title": "apiKey",
               "type": "string"
             },
             "baseUrl": {
               "default": "",
-              "description": "URL of the KvK API to query the Handelsregister. This is the path before the version number.\u003cbr/\u003eExample: `https://api.kvk.nl/test/api`\u003cbr/\u003eEnv: `KVK_BASE_URL`",
+              "description": "**Required.** URL of the KvK API to query the Handelsregister. This is the path before the version number.\u003cbr/\u003eExample: `https://api.kvk.nl/test/api`\u003cbr/\u003eEnv: `KVK_BASE_URL`",
               "minLength": 1,
               "title": "baseUrl",
               "type": "string"
@@ -731,27 +731,27 @@
           "properties": {
             "baseUrl": {
               "default": "",
-              "description": "URL of the Objects API where the logboek is stored. See [Logboek configuration](#logboek-configuration).\u003cbr/\u003eEnv: `LOGBOEK_BASE_URL`",
+              "description": "**Required.** URL of the Objects API where the logboek is stored. See [Logboek configuration](#logboek-configuration).\u003cbr/\u003eEnv: `LOGBOEK_BASE_URL`",
               "minLength": 1,
               "title": "baseUrl",
               "type": "string"
             },
             "objectTypeUrl": {
               "default": "",
-              "description": "URL of the Logboek Object Type.\u003cbr/\u003eExample: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/12345678-5ddb-4b1a-a347-e20092031399`\u003cbr/\u003eEnv: `LOGBOEK_OBJECT_TYPE_URL`",
+              "description": "**Required.** URL of the Logboek Object Type.\u003cbr/\u003eExample: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/12345678-5ddb-4b1a-a347-e20092031399`\u003cbr/\u003eEnv: `LOGBOEK_OBJECT_TYPE_URL`",
               "minLength": 1,
               "title": "objectTypeUrl",
               "type": "string"
             },
             "objectTypeVersion": {
               "default": 1,
-              "description": "Version number of the Logboek Object Type.\u003cbr/\u003eEnv: `LOGBOEK_OBJECT_TYPE_VERSION`",
+              "description": "**Required.** Version number of the Logboek Object Type.\u003cbr/\u003eEnv: `LOGBOEK_OBJECT_TYPE_VERSION`",
               "title": "objectTypeVersion",
               "type": "integer"
             },
             "token": {
               "default": "",
-              "description": "Token for the Objects API for the Logboek.\u003cbr/\u003eEnv: `LOGBOEK_TOKEN`",
+              "description": "**Required.** Token for the Objects API for the Logboek.\u003cbr/\u003eEnv: `LOGBOEK_TOKEN`",
               "minLength": 1,
               "title": "token",
               "type": "string"
@@ -769,7 +769,7 @@
           "properties": {
             "apiKey": {
               "default": "",
-              "description": "Secret that KISS uses to validate the JWT Token when requesting contactmoment details. See the [managementinformatie chapter of the KISS manual](https://kiss-klantinteractie-servicesysteem.readthedocs.io/nl/stable/manual/managementinformatie.html) on how to use this API.\u003cbr/\u003eEnv: `MANAGEMENTINFORMATIE_API_KEY`",
+              "description": "**Required.** Secret that KISS uses to validate the JWT Token when requesting contactmoment details. See the [managementinformatie chapter of the KISS manual](https://kiss-klantinteractie-servicesysteem.readthedocs.io/nl/stable/manual/managementinformatie.html) on how to use this API.\u003cbr/\u003eEnv: `MANAGEMENTINFORMATIE_API_KEY`",
               "minLength": 1,
               "title": "apiKey",
               "type": "string"
@@ -786,7 +786,7 @@
           "properties": {
             "authority": {
               "default": "",
-              "description": "URL of the OpenID Connect Identity Provider.\u003cbr/\u003eEnv: `OIDC_AUTHORITY`",
+              "description": "**Required.** URL of the OpenID Connect Identity Provider.\u003cbr/\u003eEnv: `OIDC_AUTHORITY`",
               "minLength": 1,
               "title": "authority",
               "type": "string"
@@ -799,14 +799,14 @@
             },
             "clientId": {
               "default": "",
-              "description": "Client ID for access to the OpenID Connect Identity Provider.\u003cbr/\u003eEnv: `OIDC_CLIENT_ID`",
+              "description": "**Required.** Client ID for access to the OpenID Connect Identity Provider.\u003cbr/\u003eEnv: `OIDC_CLIENT_ID`",
               "minLength": 1,
               "title": "clientId",
               "type": "string"
             },
             "clientSecret": {
               "default": "",
-              "description": "Secret for the OpenID Connect Identity Provider.\u003cbr/\u003eEnv: `OIDC_CLIENT_SECRET`",
+              "description": "**Required.** Secret for the OpenID Connect Identity Provider.\u003cbr/\u003eEnv: `OIDC_CLIENT_SECRET`",
               "minLength": 1,
               "title": "clientSecret",
               "type": "string"
@@ -828,7 +828,7 @@
               "properties": {
                 "claim": {
                   "default": "",
-                  "description": "The claim used to identify the medewerker in the registers. Default: `email`.\u003cbr/\u003eEnv: `OIDC_MEDEWERKER_IDENTIFICATIE_CLAIM` \u003cdetails\u003e\u003csummary\u003eMore information\u003c/summary\u003eWhen writing data to e.g. Open Klant or Open Zaak, a `medewerkerIdentificatie.identificatie` is required. Municipalities use different values for this. When integrating with e.g. the e-Suite, this must contain the e-Suite username of the logged in KCM.\u003c/details\u003e",
+                  "description": "**Required.** The claim used to identify the medewerker in the registers, for example `email`. Without helm, KISS uses `email` when this is empty.\u003cbr/\u003eEnv: `OIDC_MEDEWERKER_IDENTIFICATIE_CLAIM` \u003cdetails\u003e\u003csummary\u003eMore information\u003c/summary\u003eWhen writing data to e.g. Open Klant or Open Zaak, a `medewerkerIdentificatie.identificatie` is required. Municipalities use different values for this. When integrating with e.g. the e-Suite, this must contain the e-Suite username of the logged in KCM.\u003c/details\u003e",
                   "minLength": 1,
                   "title": "claim",
                   "type": "string"
@@ -865,7 +865,7 @@
           "title": "oidc"
         },
         "organisatieIds": {
-          "description": "RSIN of the organisation that registers the contactmomenten. Several ZGW APIs, including the Klanten and Contactmomenten APIs, require the RSIN of the own organisation when registering specific objects.\u003cbr/\u003eEnv: `ORGANISATIE_IDS` (separated by `/`)",
+          "description": "**Required.** RSIN of the organisation that registers the contactmomenten. Several ZGW APIs, including the Klanten and Contactmomenten APIs, require the RSIN of the own organisation when registering specific objects.\u003cbr/\u003eEnv: `ORGANISATIE_IDS` (separated by `/`)",
           "items": {
             "type": "string"
           },
@@ -893,7 +893,7 @@
           "type": "object"
         },
         "registers": {
-          "description": "Configuration for the different sets of registers for e.g. zaken and klantcontacten. See [Registers configuration](#registers-configuration) for the fields of each set; the file `values.schema.json` of this chart describes the possible configurations.\u003cbr/\u003eEnv: `REGISTERS__\u003cn\u003e__…`",
+          "description": "**Required.** Configuration for the different sets of registers for e.g. zaken and klantcontacten. See [Registers configuration](#registers-configuration) for the fields of each set; the file `values.schema.json` of this chart describes the possible configurations.\u003cbr/\u003eEnv: `REGISTERS__\u003cn\u003e__…`",
           "items": {
             "allOf": [
               {
@@ -1139,7 +1139,7 @@
               "properties": {
                 "baseUrl": {
                   "default": "",
-                  "description": "URL of the Objects API for Kennisartikelen (PDC producten).\u003cbr/\u003eExample: `https://objectenregister.mijngemeente.nl`\u003cbr/\u003eEnv: `SDG_OBJECTEN_BASE_URL`",
+                  "description": "**Required** when the Kennisbank sync is used. URL of the Objects API for Kennisartikelen (PDC producten).\u003cbr/\u003eExample: `https://objectenregister.mijngemeente.nl`\u003cbr/\u003eEnv: `SDG_OBJECTEN_BASE_URL`",
                   "minLength": 1,
                   "title": "baseUrl",
                   "type": "string"
@@ -1151,7 +1151,7 @@
                 },
                 "objectTypeUrl": {
                   "default": "",
-                  "description": "URL of the Kennisartikel Object Type.\u003cbr/\u003eExample: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/f83fdc48-5ddb-4b1a-a347-e20092031399`\u003cbr/\u003eEnv: `SDG_OBJECT_TYPE_URL`",
+                  "description": "**Required** when the Kennisbank sync is used. URL of the Kennisartikel Object Type.\u003cbr/\u003eExample: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/f83fdc48-5ddb-4b1a-a347-e20092031399`\u003cbr/\u003eEnv: `SDG_OBJECT_TYPE_URL`",
                   "minLength": 1,
                   "title": "objectTypeUrl",
                   "type": "string"
@@ -1168,7 +1168,7 @@
                 },
                 "token": {
                   "default": "",
-                  "description": "Token for the Objects API for Kennisartikelen.\u003cbr/\u003eEnv: `SDG_OBJECTEN_TOKEN`",
+                  "description": "**Required** when the Kennisbank sync is used. Token for the Objects API for Kennisartikelen.\u003cbr/\u003eEnv: `SDG_OBJECTEN_TOKEN`",
                   "minLength": 1,
                   "title": "token",
                   "type": "string"
@@ -1317,7 +1317,7 @@
               "properties": {
                 "baseUrl": {
                   "default": "",
-                  "description": "URL of the Objects API for VACs.\u003cbr/\u003eExample: `https://objectenregister.mijngemeente.nl`\u003cbr/\u003eEnv: `VAC_OBJECTEN_BASE_URL`",
+                  "description": "**Required** when the VAC sync is used. URL of the Objects API for VACs.\u003cbr/\u003eExample: `https://objectenregister.mijngemeente.nl`\u003cbr/\u003eEnv: `VAC_OBJECTEN_BASE_URL`",
                   "minLength": 1,
                   "title": "baseUrl",
                   "type": "string"
@@ -1335,7 +1335,7 @@
                 },
                 "objectTypeUrl": {
                   "default": "",
-                  "description": "URL of the VAC Object Type.\u003cbr/\u003eExample: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/f83fdc48-5ddb-4b1a-a347-e20092031399`\u003cbr/\u003eEnv: `VAC_OBJECT_TYPE_URL`",
+                  "description": "**Required** when the VAC sync is used. URL of the VAC Object Type.\u003cbr/\u003eExample: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/f83fdc48-5ddb-4b1a-a347-e20092031399`\u003cbr/\u003eEnv: `VAC_OBJECT_TYPE_URL`",
                   "minLength": 1,
                   "title": "objectTypeUrl",
                   "type": "string"
@@ -1358,7 +1358,7 @@
                 },
                 "token": {
                   "default": "",
-                  "description": "Token for the Objects API for VACs. When `manageFromKiss` is `true`, this token needs read and write permissions.\u003cbr/\u003eEnv: `VAC_OBJECTEN_TOKEN`",
+                  "description": "**Required** when the VAC sync is used. Token for the Objects API for VACs. When `manageFromKiss` is `true`, this token needs read and write permissions.\u003cbr/\u003eEnv: `VAC_OBJECTEN_TOKEN`",
                   "minLength": 1,
                   "title": "token",
                   "type": "string"

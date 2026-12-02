@@ -11,6 +11,7 @@ This README is the single source of documentation for the configuration of KISS.
 
 ## General rules
 
+- Settings marked **Required** must be filled in. Without them, the chart can't be installed (the json schema of this chart checks this).
 - Some API keys and secrets that KISS uses to query external registers must be **at least 32 characters** long. This is mentioned with the setting.
 - Lists become environment variables with an index: the first item gets `__0__` as infix, the second `__1__`, and so on. For example `settings.registers[0].klantinteractie.baseUrl` becomes `REGISTERS__0__KLANTINTERACTIE_BASE_URL`.
 
@@ -20,45 +21,45 @@ This README is the single source of documentation for the configuration of KISS.
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| settings.afdelingen.baseUrl | string | `""` | URL of the Objects API for afdelingen.<br/>Example: `https://objectenregister.mijngemeente.nl`<br/>Env: `AFDELINGEN_BASE_URL` |
-| settings.afdelingen.objectTypeUrl | string | `""` | URL of the afdelingen Object Type.<br/>Example: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/f83fdc48-5ddb-4b1a-a347-e20092031399`<br/>Env: `AFDELINGEN_OBJECT_TYPE_URL` |
-| settings.afdelingen.token | string | `""` | Token of the Objects API for afdelingen.<br/>Env: `AFDELINGEN_TOKEN` |
-| settings.groepen.baseUrl | string | `""` | URL of the Objects API for groepen.<br/>Example: `https://objectenregister.mijngemeente.nl`<br/>Env: `GROEPEN_BASE_URL` |
-| settings.groepen.objectTypeUrl | string | `""` | URL of the groepen Object Type.<br/>Example: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/f83fdc48-5ddb-4b1a-a347-e20092031399`<br/>Env: `GROEPEN_OBJECT_TYPE_URL` |
-| settings.groepen.token | string | `""` | Token of the Objects API for groepen.<br/>Env: `GROEPEN_TOKEN` |
+| settings.afdelingen.baseUrl | string | `""` | **Required.** URL of the Objects API for afdelingen.<br/>Example: `https://objectenregister.mijngemeente.nl`<br/>Env: `AFDELINGEN_BASE_URL` |
+| settings.afdelingen.objectTypeUrl | string | `""` | **Required.** URL of the afdelingen Object Type.<br/>Example: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/f83fdc48-5ddb-4b1a-a347-e20092031399`<br/>Env: `AFDELINGEN_OBJECT_TYPE_URL` |
+| settings.afdelingen.token | string | `""` | **Required.** Token of the Objects API for afdelingen.<br/>Env: `AFDELINGEN_TOKEN` |
+| settings.groepen.baseUrl | string | `""` | **Required.** URL of the Objects API for groepen.<br/>Example: `https://objectenregister.mijngemeente.nl`<br/>Env: `GROEPEN_BASE_URL` |
+| settings.groepen.objectTypeUrl | string | `""` | **Required.** URL of the groepen Object Type.<br/>Example: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/f83fdc48-5ddb-4b1a-a347-e20092031399`<br/>Env: `GROEPEN_OBJECT_TYPE_URL` |
+| settings.groepen.token | string | `""` | **Required.** Token of the Objects API for groepen.<br/>Env: `GROEPEN_TOKEN` |
 
 ### Database
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| settings.database.host | string | `""` | Host of the database used by KISS.<br/>Env: `POSTGRES_HOST` |
-| settings.database.name | string | `""` | Name of the PostgreSQL database used by KISS.<br/>Env: `POSTGRES_DB` |
-| settings.database.password | string | `""` | Password of the database user.<br/>Env: `POSTGRES_PASSWORD` |
+| settings.database.host | string | `""` | **Required.** Host of the database used by KISS.<br/>Env: `POSTGRES_HOST` |
+| settings.database.name | string | `""` | **Required.** Name of the PostgreSQL database used by KISS.<br/>Env: `POSTGRES_DB` |
+| settings.database.password | string | `""` | **Required.** Password of the database user.<br/>Env: `POSTGRES_PASSWORD` |
 | settings.database.port | int | `5432` | Port of the database used by KISS.<br/>Env: `POSTGRES_PORT` |
-| settings.database.username | string | `""` | Username for KISS to access the database.<br/>Env: `POSTGRES_USER` |
+| settings.database.username | string | `""` | **Required.** Username for KISS to access the database.<br/>Env: `POSTGRES_USER` |
 
 ### Elasticsearch
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| settings.elastic.baseUrl | string | `""` | The URL for Elasticsearch. Used by KISS and by the sync jobs.<br/>Example: `https://kiss-es-http:9200`<br/>Env: `ELASTIC_BASE_URL` |
+| settings.elastic.baseUrl | string | `""` | **Required.** The URL for Elasticsearch. Used by KISS and by the sync jobs.<br/>Example: `https://kiss-es-http:9200`<br/>Env: `ELASTIC_BASE_URL` |
 | settings.elastic.bulkHttpTimeoutMinutes | int | `10` | The timeout in minutes for bulk indexing operations to Elasticsearch. Adjust this if you have a very large source and you experience timeouts during sync jobs.<br/>Env: `ELASTIC_BULK_HTTP_TIMEOUT_MINUTES` (only used by the sync jobs) |
 | settings.elastic.excludedFieldsKennisbank | list | `[]` | Fields that a Kennisbank user is not allowed to search and view. Specify the field names as they are configured in Elasticsearch.<br/>Example: `["VAC.toelichting", "Kennisbank.vertalingen.deskMemo"]`<br/>Env: `ELASTIC_EXCLUDED_FIELDS_KENNISBANK` (comma separated) |
-| settings.elastic.password | string | `""` | Password to log in to Elasticsearch.<br/>Env: `ELASTIC_PASSWORD` <details><summary>More information</summary>If you use [ECK](https://www.elastic.co/guide/en/cloud-on-k8s/current/k8s-overview.html), you can find the password of the default user with `kubectl get secret kiss-es-elastic-user -o go-template='{{.data.elastic \| base64decode}}'`</details> |
+| settings.elastic.password | string | `""` | **Required.** Password to log in to Elasticsearch.<br/>Env: `ELASTIC_PASSWORD` <details><summary>More information</summary>If you use [ECK](https://www.elastic.co/guide/en/cloud-on-k8s/current/k8s-overview.html), you can find the password of the default user with `kubectl get secret kiss-es-elastic-user -o go-template='{{.data.elastic \| base64decode}}'`</details> |
 | settings.elastic.sslVerify | bool | `false` | Controls whether SSL certificate verification is enabled. Defaults to false because elasticsearch clusters are often internal and use self-signed certificates.<br/>Only used by the website crawler and the index template hook, there is no environment variable for this setting. |
-| settings.elastic.username | string | `""` | Username to log in to Elasticsearch. This can be the default root user `elastic`, or a user you created yourself.<br/>Env: `ELASTIC_USERNAME` |
+| settings.elastic.username | string | `""` | **Required.** Username to log in to Elasticsearch. This can be the default root user `elastic`, or a user you created yourself.<br/>Env: `ELASTIC_USERNAME` |
 
 ### Feedback on kennisartikelen
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | settings.email.enableSsl | bool | `true` | Use SSL for the connection with the mail server.<br/>Env: `EMAIL_ENABLE_SSL` |
-| settings.email.host | string | `""` | Address of the mail server.<br/>Env: `EMAIL_HOST` |
+| settings.email.host | string | `""` | **Required.** Address of the mail server.<br/>Env: `EMAIL_HOST` |
 | settings.email.password | string | `""` | Password for the mail server.<br/>Env: `EMAIL_PASSWORD` |
 | settings.email.port | int | `25` | Port number of the mail connection.<br/>Env: `EMAIL_PORT` |
 | settings.email.username | string | `""` | Username for the mail server.<br/>Env: `EMAIL_USERNAME` |
-| settings.feedback.emailFrom | string | `""` | From address of the feedback email. A KCM can give feedback on a kennisartikel from KISS; this feedback is emailed to one central address.<br/>Env: `FEEDBACK_EMAIL_FROM` |
-| settings.feedback.emailTo | string | `""` | Address where the feedback email should be sent.<br/>Env: `FEEDBACK_EMAIL_TO` |
+| settings.feedback.emailFrom | string | `""` | **Required.** From address of the feedback email. A KCM can give feedback on a kennisartikel from KISS; this feedback is emailed to one central address.<br/>Env: `FEEDBACK_EMAIL_FROM` |
+| settings.feedback.emailTo | string | `""` | **Required.** Address where the feedback email should be sent.<br/>Env: `FEEDBACK_EMAIL_TO` |
 
 ### Feature switches
 
@@ -72,12 +73,12 @@ This README is the single source of documentation for the configuration of KISS.
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| settings.haalCentraal.apiKey | string | `""` | Key for the Haal Centraal API.<br/>Env: `HAAL_CENTRAAL_API_KEY` |
-| settings.haalCentraal.baseUrl | string | `""` | URL of the Haal Centraal BRP Personen API.<br/>Example: `https://proefomgeving.haalcentraal.nl/haalcentraal/api`<br/>Env: `HAAL_CENTRAAL_BASE_URL` |
+| settings.haalCentraal.apiKey | string | `""` | **Required.** Key for the Haal Centraal API.<br/>Env: `HAAL_CENTRAAL_API_KEY` |
+| settings.haalCentraal.baseUrl | string | `""` | **Required.** URL of the Haal Centraal BRP Personen API.<br/>Example: `https://proefomgeving.haalcentraal.nl/haalcentraal/api`<br/>Env: `HAAL_CENTRAAL_BASE_URL` |
 | settings.haalCentraal.customHeaders | object | `{}` | Custom headers to send to the Haal Centraal API, for instance when using a proxy. A value can be a string (sent with every search) or an object with a value per search type. See [Using KISS with a proxy for BRP / KvK](#using-kiss-with-a-proxy-for-brp--kvk).<br/>Env: `HAAL_CENTRAAL_CUSTOM_HEADERS__<headername>` and `HAAL_CENTRAAL_CUSTOM_HEADERS__<headername>__<zoektype>` |
 | settings.haalCentraal.userHeaderName | string | `""` | Header name to include the user id to send to the Haal Centraal API, for instance when using a proxy. The value of the claim configured in `settings.oidc.medewerkerIdentificatie.claim` is sent. See [Using KISS with a proxy for BRP / KvK](#using-kiss-with-a-proxy-for-brp--kvk).<br/>Env: `HAAL_CENTRAAL_USER_HEADER_NAME` |
-| settings.kvk.apiKey | string | `""` | Key for the KvK API.<br/>Env: `KVK_API_KEY` |
-| settings.kvk.baseUrl | string | `""` | URL of the KvK API to query the Handelsregister. This is the path before the version number.<br/>Example: `https://api.kvk.nl/test/api`<br/>Env: `KVK_BASE_URL` |
+| settings.kvk.apiKey | string | `""` | **Required.** Key for the KvK API.<br/>Env: `KVK_API_KEY` |
+| settings.kvk.baseUrl | string | `""` | **Required.** URL of the KvK API to query the Handelsregister. This is the path before the version number.<br/>Example: `https://api.kvk.nl/test/api`<br/>Env: `KVK_BASE_URL` |
 | settings.kvk.customHeaders | object | `{}` | Custom headers to send to the KvK API, for instance when using a proxy. See [Using KISS with a proxy for BRP / KvK](#using-kiss-with-a-proxy-for-brp--kvk).<br/>Env: `KVK_CUSTOM_HEADERS__<headername>` |
 | settings.kvk.userHeaderName | string | `""` | Header name to include the user id to send to the KvK API, for instance when using a proxy. The value of the claim configured in `settings.oidc.medewerkerIdentificatie.claim` is sent.<br/>Env: `KVK_USER_HEADER_NAME` |
 
@@ -85,23 +86,23 @@ This README is the single source of documentation for the configuration of KISS.
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| settings.logboek.baseUrl | string | `""` | URL of the Objects API where the logboek is stored. See [Logboek configuration](#logboek-configuration).<br/>Env: `LOGBOEK_BASE_URL` |
-| settings.logboek.objectTypeUrl | string | `""` | URL of the Logboek Object Type.<br/>Example: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/12345678-5ddb-4b1a-a347-e20092031399`<br/>Env: `LOGBOEK_OBJECT_TYPE_URL` |
-| settings.logboek.objectTypeVersion | int | `1` | Version number of the Logboek Object Type.<br/>Env: `LOGBOEK_OBJECT_TYPE_VERSION` |
-| settings.logboek.token | string | `""` | Token for the Objects API for the Logboek.<br/>Env: `LOGBOEK_TOKEN` |
+| settings.logboek.baseUrl | string | `""` | **Required.** URL of the Objects API where the logboek is stored. See [Logboek configuration](#logboek-configuration).<br/>Env: `LOGBOEK_BASE_URL` |
+| settings.logboek.objectTypeUrl | string | `""` | **Required.** URL of the Logboek Object Type.<br/>Example: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/12345678-5ddb-4b1a-a347-e20092031399`<br/>Env: `LOGBOEK_OBJECT_TYPE_URL` |
+| settings.logboek.objectTypeVersion | int | `1` | **Required.** Version number of the Logboek Object Type.<br/>Env: `LOGBOEK_OBJECT_TYPE_VERSION` |
+| settings.logboek.token | string | `""` | **Required.** Token for the Objects API for the Logboek.<br/>Env: `LOGBOEK_TOKEN` |
 
 ### Authentication and authorization
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| settings.managementInformatie.apiKey | string | `""` | Secret that KISS uses to validate the JWT Token when requesting contactmoment details. See the [managementinformatie chapter of the KISS manual](https://kiss-klantinteractie-servicesysteem.readthedocs.io/nl/stable/manual/managementinformatie.html) on how to use this API.<br/>Env: `MANAGEMENTINFORMATIE_API_KEY` |
-| settings.oidc.authority | string | `""` | URL of the OpenID Connect Identity Provider.<br/>Env: `OIDC_AUTHORITY` |
+| settings.managementInformatie.apiKey | string | `""` | **Required.** Secret that KISS uses to validate the JWT Token when requesting contactmoment details. See the [managementinformatie chapter of the KISS manual](https://kiss-klantinteractie-servicesysteem.readthedocs.io/nl/stable/manual/managementinformatie.html) on how to use this API.<br/>Env: `MANAGEMENTINFORMATIE_API_KEY` |
+| settings.oidc.authority | string | `""` | **Required.** URL of the OpenID Connect Identity Provider.<br/>Env: `OIDC_AUTHORITY` |
 | settings.oidc.beheerderRole | string | `""` | Name of the role for a Beheerder. Must match the name of the role in the Identity Provider. Default: `Beheerder`. A user with this role can edit Skills, Kanalen, Gespreksresultaten and Contactverzoek formulieren. See the [KISS manual](https://kiss-klantinteractie-servicesysteem.readthedocs.io/nl/stable/manual/manual.html).<br/>When PABC is configured, see [PABC configuration](#pabc-configuration).<br/>Env: `OIDC_BEHEERDER_ROLE` |
-| settings.oidc.clientId | string | `""` | Client ID for access to the OpenID Connect Identity Provider.<br/>Env: `OIDC_CLIENT_ID` |
-| settings.oidc.clientSecret | string | `""` | Secret for the OpenID Connect Identity Provider.<br/>Env: `OIDC_CLIENT_SECRET` |
+| settings.oidc.clientId | string | `""` | **Required.** Client ID for access to the OpenID Connect Identity Provider.<br/>Env: `OIDC_CLIENT_ID` |
+| settings.oidc.clientSecret | string | `""` | **Required.** Secret for the OpenID Connect Identity Provider.<br/>Env: `OIDC_CLIENT_SECRET` |
 | settings.oidc.kennisbankRole | string | `""` | Name of the role for a Kennisbank employee. Must match the name of the role in the Identity Provider. Default: `Kennisbank`. A user with this role can only search the configured sources (Kennisbank, VAC, Smoelenboek, websites).<br/>When PABC is configured, see [PABC configuration](#pabc-configuration).<br/>Env: `OIDC_KENNISBANK_ROLE` |
 | settings.oidc.klantcontactmedewerkerRole | string | `""` | Name of the role for a Klantcontactmedewerker (KCM). Must match the name of the role in the Identity Provider. Default: `Klantcontactmedewerker`. A user with this role can register contactmomenten and contactverzoeken, and search the sources.<br/>When PABC is configured, see [PABC configuration](#pabc-configuration).<br/>Env: `OIDC_KLANTCONTACTMEDEWERKER_ROLE` |
-| settings.oidc.medewerkerIdentificatie.claim | string | `""` | The claim used to identify the medewerker in the registers. Default: `email`.<br/>Env: `OIDC_MEDEWERKER_IDENTIFICATIE_CLAIM` <details><summary>More information</summary>When writing data to e.g. Open Klant or Open Zaak, a `medewerkerIdentificatie.identificatie` is required. Municipalities use different values for this. When integrating with e.g. the e-Suite, this must contain the e-Suite username of the logged in KCM.</details> |
+| settings.oidc.medewerkerIdentificatie.claim | string | `""` | **Required.** The claim used to identify the medewerker in the registers, for example `email`. Without helm, KISS uses `email` when this is empty.<br/>Env: `OIDC_MEDEWERKER_IDENTIFICATIE_CLAIM` <details><summary>More information</summary>When writing data to e.g. Open Klant or Open Zaak, a `medewerkerIdentificatie.identificatie` is required. Municipalities use different values for this. When integrating with e.g. the e-Suite, this must contain the e-Suite username of the logged in KCM.</details> |
 | settings.oidc.medewerkerIdentificatie.truncate | int,null | `nil` | Optional maximum number of characters of the claim, after which it is truncated. Must be a number (not quoted), for example `24`. Default: no truncation.<br/>Env: `OIDC_MEDEWERKER_IDENTIFICATIE_TRUNCATE` <details><summary>More information</summary>Within ZGW, a `medewerkerIdentificatie.identificatie` may not be longer than 24 characters. Use this setting to truncate the value after 24 characters.</details> |
 | settings.oidc.redacteurRole | string | `""` | Name of the role for a Redacteur. Must match the name of the role in the Identity Provider. Default: `Redacteur`. A user with this role can edit Nieuws- en Werkberichten, Links and VACs (if configured). See the [KISS manual](https://kiss-klantinteractie-servicesysteem.readthedocs.io/nl/stable/manual/manual.html).<br/>When PABC is configured, see [PABC configuration](#pabc-configuration).<br/>Env: `OIDC_REDACTEUR_ROLE` |
 
@@ -109,7 +110,7 @@ This README is the single source of documentation for the configuration of KISS.
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| settings.organisatieIds | list | `[]` | RSIN of the organisation that registers the contactmomenten. Several ZGW APIs, including the Klanten and Contactmomenten APIs, require the RSIN of the own organisation when registering specific objects.<br/>Env: `ORGANISATIE_IDS` (separated by `/`) |
+| settings.organisatieIds | list | `[]` | **Required.** RSIN of the organisation that registers the contactmomenten. Several ZGW APIs, including the Klanten and Contactmomenten APIs, require the RSIN of the own organisation when registering specific objects.<br/>Env: `ORGANISATIE_IDS` (separated by `/`) |
 
 ### PABC
 
@@ -122,7 +123,7 @@ This README is the single source of documentation for the configuration of KISS.
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| settings.registers | list | `[]` | Configuration for the different sets of registers for e.g. zaken and klantcontacten. See [Registers configuration](#registers-configuration) for the fields of each set; the file `values.schema.json` of this chart describes the possible configurations.<br/>Env: `REGISTERS__<n>__…` |
+| settings.registers | list | `[]` | **Required.** Configuration for the different sets of registers for e.g. zaken and klantcontacten. See [Registers configuration](#registers-configuration) for the fields of each set; the file `values.schema.json` of this chart describes the possible configurations.<br/>Env: `REGISTERS__<n>__…` |
 
 ### Sync jobs
 
@@ -133,19 +134,19 @@ This README is the single source of documentation for the configuration of KISS.
 | settings.syncJobs.image.tag | string | `""` | The tag for the `kiss-elastic-sync` image to use for sync jobs. Consider leaving this empty because it will default to the recommended version to use with the chart. |
 | settings.syncJobs.indexTemplateImage.repository | string | `"curlimages/curl"` | Image used by the pre-install/pre-upgrade hook that registers the `search-website*` index template in Elasticsearch (needs curl). |
 | settings.syncJobs.indexTemplateImage.tag | string | `"8.20.0"` | The tag for the index-template hook image |
-| settings.syncJobs.kennisbank.baseUrl | string | `""` | URL of the Objects API for Kennisartikelen (PDC producten).<br/>Example: `https://objectenregister.mijngemeente.nl`<br/>Env: `SDG_OBJECTEN_BASE_URL` |
-| settings.syncJobs.kennisbank.objectTypeUrl | string | `""` | URL of the Kennisartikel Object Type.<br/>Example: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/f83fdc48-5ddb-4b1a-a347-e20092031399`<br/>Env: `SDG_OBJECT_TYPE_URL` |
-| settings.syncJobs.kennisbank.token | string | `""` | Token for the Objects API for Kennisartikelen.<br/>Env: `SDG_OBJECTEN_TOKEN` |
+| settings.syncJobs.kennisbank.baseUrl | string | `""` | **Required** when the Kennisbank sync is used. URL of the Objects API for Kennisartikelen (PDC producten).<br/>Example: `https://objectenregister.mijngemeente.nl`<br/>Env: `SDG_OBJECTEN_BASE_URL` |
+| settings.syncJobs.kennisbank.objectTypeUrl | string | `""` | **Required** when the Kennisbank sync is used. URL of the Kennisartikel Object Type.<br/>Example: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/f83fdc48-5ddb-4b1a-a347-e20092031399`<br/>Env: `SDG_OBJECT_TYPE_URL` |
+| settings.syncJobs.kennisbank.token | string | `""` | **Required** when the Kennisbank sync is used. Token for the Objects API for Kennisartikelen.<br/>Env: `SDG_OBJECTEN_TOKEN` |
 | settings.syncJobs.medewerkers.baseUrl | string | `""` | URL of the Objects API for medewerkers.<br/>Example: `https://objectenregister.mijngemeente.nl`<br/>Env: `MEDEWERKER_OBJECTEN_BASE_URL` |
 | settings.syncJobs.medewerkers.clientId | string | `""` | Client ID for the Objects API for medewerkers. Leave `token` empty if you use a Client ID and Client Secret. Use this if you're connecting with the podiumd-adapter.<br/>Env: `MEDEWERKER_OBJECTEN_CLIENT_ID` |
 | settings.syncJobs.medewerkers.clientSecret | string | `""` | Client Secret for the Objects API for medewerkers. Leave `token` empty if you use a Client ID and Client Secret. Use this if you're connecting with the podiumd-adapter.<br/>Env: `MEDEWERKER_OBJECTEN_CLIENT_SECRET` |
 | settings.syncJobs.medewerkers.objectTypeUrl | string | `""` | URL of the Medewerker Object Type.<br/>Example: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/f83fdc48-5ddb-4b1a-a347-e20092031399`<br/>Env: `MEDEWERKER_OBJECT_TYPE_URL` |
 | settings.syncJobs.medewerkers.token | string | `""` | Token for the Objects API for medewerkers (Smoelenboek). Leave `clientId` and `clientSecret` empty if you use a token, never use both (if both are set, the client ID and secret are used). Don't use this if you're connecting with the podiumd-adapter.<br/>Env: `MEDEWERKER_OBJECTEN_TOKEN` |
 | settings.syncJobs.sharepoint | list | `[]` | SharePoint sync jobs configuration. One sync job is created per item. See [SharePoint sync jobs](#sharepoint-sync-jobs) for the fields of each item. |
-| settings.syncJobs.vac.baseUrl | string | `""` | URL of the Objects API for VACs.<br/>Example: `https://objectenregister.mijngemeente.nl`<br/>Env: `VAC_OBJECTEN_BASE_URL` |
-| settings.syncJobs.vac.objectTypeUrl | string | `""` | URL of the VAC Object Type.<br/>Example: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/f83fdc48-5ddb-4b1a-a347-e20092031399`<br/>Env: `VAC_OBJECT_TYPE_URL` |
+| settings.syncJobs.vac.baseUrl | string | `""` | **Required** when the VAC sync is used. URL of the Objects API for VACs.<br/>Example: `https://objectenregister.mijngemeente.nl`<br/>Env: `VAC_OBJECTEN_BASE_URL` |
+| settings.syncJobs.vac.objectTypeUrl | string | `""` | **Required** when the VAC sync is used. URL of the VAC Object Type.<br/>Example: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/f83fdc48-5ddb-4b1a-a347-e20092031399`<br/>Env: `VAC_OBJECT_TYPE_URL` |
 | settings.syncJobs.vac.objectTypeVersion | int | `1` | Version number of the VAC Object Type. When `manageFromKiss` is `true`, KISS writes VACs to the Objects API and must send the version of the object type. Which version is the most recent can differ per municipality.<br/>Env: `VAC_OBJECT_TYPE_VERSION` |
-| settings.syncJobs.vac.token | string | `""` | Token for the Objects API for VACs. When `manageFromKiss` is `true`, this token needs read and write permissions.<br/>Env: `VAC_OBJECTEN_TOKEN` |
+| settings.syncJobs.vac.token | string | `""` | **Required** when the VAC sync is used. Token for the Objects API for VACs. When `manageFromKiss` is `true`, this token needs read and write permissions.<br/>Env: `VAC_OBJECTEN_TOKEN` |
 | settings.syncJobs.website | list | `[]` | Website crawler jobs configuration. One crawler job (Elastic Open Crawler) is created per item. See [Website crawler jobs](#website-crawler-jobs). |
 
 ### Other Values

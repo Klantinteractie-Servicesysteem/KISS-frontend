@@ -140,21 +140,21 @@ settings:
     # required: true
     # minLength: 1
     # @schema
-    # -- (string) URL of the Objects API for afdelingen.<br/>Example: `https://objectenregister.mijngemeente.nl`<br/>Env: `AFDELINGEN_BASE_URL`
+    # -- (string) **Required.** URL of the Objects API for afdelingen.<br/>Example: `https://objectenregister.mijngemeente.nl`<br/>Env: `AFDELINGEN_BASE_URL`
     # @section -- Afdelingen and groepen
     baseUrl: ""
     # @schema
     # required: true
     # minLength: 1
     # @schema
-    # -- (string) URL of the afdelingen Object Type.<br/>Example: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/f83fdc48-5ddb-4b1a-a347-e20092031399`<br/>Env: `AFDELINGEN_OBJECT_TYPE_URL`
+    # -- (string) **Required.** URL of the afdelingen Object Type.<br/>Example: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/f83fdc48-5ddb-4b1a-a347-e20092031399`<br/>Env: `AFDELINGEN_OBJECT_TYPE_URL`
     # @section -- Afdelingen and groepen
     objectTypeUrl: ""
     # @schema
     # required: true
     # minLength: 1
     # @schema
-    # -- (string) Token of the Objects API for afdelingen.<br/>Env: `AFDELINGEN_TOKEN`
+    # -- (string) **Required.** Token of the Objects API for afdelingen.<br/>Env: `AFDELINGEN_TOKEN`
     # @section -- Afdelingen and groepen
     token: ""
 
@@ -166,14 +166,14 @@ settings:
     # required: true
     # minLength: 1
     # @schema
-    # -- (string) Name of the PostgreSQL database used by KISS.<br/>Env: `POSTGRES_DB`
+    # -- (string) **Required.** Name of the PostgreSQL database used by KISS.<br/>Env: `POSTGRES_DB`
     # @section -- Database
     name: ""
     # @schema
     # required: true
     # minLength: 1
     # @schema
-    # -- (string) Host of the database used by KISS.<br/>Env: `POSTGRES_HOST`
+    # -- (string) **Required.** Host of the database used by KISS.<br/>Env: `POSTGRES_HOST`
     # @section -- Database
     host: ""
     # -- (int) Port of the database used by KISS.<br/>Env: `POSTGRES_PORT`
@@ -183,14 +183,14 @@ settings:
     # required: true
     # minLength: 1
     # @schema
-    # -- (string) Username for KISS to access the database.<br/>Env: `POSTGRES_USER`
+    # -- (string) **Required.** Username for KISS to access the database.<br/>Env: `POSTGRES_USER`
     # @section -- Database
     username: ""
     # @schema
     # required: true
     # minLength: 1
     # @schema
-    # -- (string) Password of the database user.<br/>Env: `POSTGRES_PASSWORD`
+    # -- (string) **Required.** Password of the database user.<br/>Env: `POSTGRES_PASSWORD`
     # @section -- Database
     password: ""
 
@@ -202,7 +202,7 @@ settings:
     # required: true
     # minLength: 1
     # @schema
-    # -- (string) The URL for Elasticsearch. Used by KISS and by the sync jobs.<br/>Example: `https://kiss-es-http:9200`<br/>Env: `ELASTIC_BASE_URL`
+    # -- (string) **Required.** The URL for Elasticsearch. Used by KISS and by the sync jobs.<br/>Example: `https://kiss-es-http:9200`<br/>Env: `ELASTIC_BASE_URL`
     # @section -- Elasticsearch
     baseUrl: ""
     # @schema
@@ -218,14 +218,14 @@ settings:
     # required: true
     # minLength: 1
     # @schema
-    # -- (string) Username to log in to Elasticsearch. This can be the default root user `elastic`, or a user you created yourself.<br/>Env: `ELASTIC_USERNAME`
+    # -- (string) **Required.** Username to log in to Elasticsearch. This can be the default root user `elastic`, or a user you created yourself.<br/>Env: `ELASTIC_USERNAME`
     # @section -- Elasticsearch
     username: ""
     # @schema
     # required: true
     # minLength: 1
     # @schema
-    # -- (string) Password to log in to Elasticsearch.<br/>Env: `ELASTIC_PASSWORD`
+    # -- (string) **Required.** Password to log in to Elasticsearch.<br/>Env: `ELASTIC_PASSWORD`
     # <details><summary>More information</summary>If you use [ECK](https://www.elastic.co/guide/en/cloud-on-k8s/current/k8s-overview.html), you can find the password of the default user with `kubectl get secret kiss-es-elastic-user -o go-template='{{.data.elastic \| base64decode}}'`</details>
     # @section -- Elasticsearch
     password: ""
@@ -249,7 +249,7 @@ settings:
     # required: true
     # minLength: 1
     # @schema
-    # -- (string) Address of the mail server.<br/>Env: `EMAIL_HOST`
+    # -- (string) **Required.** Address of the mail server.<br/>Env: `EMAIL_HOST`
     # @section -- Feedback on kennisartikelen
     host: ""
     # -- (string) Password for the mail server.<br/>Env: `EMAIL_PASSWORD`
@@ -270,14 +270,14 @@ settings:
     # required: true
     # minLength: 1
     # @schema
-    # -- (string) From address of the feedback email. A KCM can give feedback on a kennisartikel from KISS; this feedback is emailed to one central address.<br/>Env: `FEEDBACK_EMAIL_FROM`
+    # -- (string) **Required.** From address of the feedback email. A KCM can give feedback on a kennisartikel from KISS; this feedback is emailed to one central address.<br/>Env: `FEEDBACK_EMAIL_FROM`
     # @section -- Feedback on kennisartikelen
     emailFrom: ""
     # @schema
     # required: true
     # minLength: 1
     # @schema
-    # -- (string) Address where the feedback email should be sent.<br/>Env: `FEEDBACK_EMAIL_TO`
+    # -- (string) **Required.** Address where the feedback email should be sent.<br/>Env: `FEEDBACK_EMAIL_TO`
     # @section -- Feedback on kennisartikelen
     emailTo: ""
 
@@ -289,21 +289,21 @@ settings:
     # required: true
     # minLength: 1
     # @schema
-    # -- (string) URL of the Objects API for groepen.<br/>Example: `https://objectenregister.mijngemeente.nl`<br/>Env: `GROEPEN_BASE_URL`
+    # -- (string) **Required.** URL of the Objects API for groepen.<br/>Example: `https://objectenregister.mijngemeente.nl`<br/>Env: `GROEPEN_BASE_URL`
     # @section -- Afdelingen and groepen
     baseUrl: ""
     # @schema
     # required: true
     # minLength: 1
     # @schema
-    # -- (string) URL of the groepen Object Type.<br/>Example: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/f83fdc48-5ddb-4b1a-a347-e20092031399`<br/>Env: `GROEPEN_OBJECT_TYPE_URL`
+    # -- (string) **Required.** URL of the groepen Object Type.<br/>Example: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/f83fdc48-5ddb-4b1a-a347-e20092031399`<br/>Env: `GROEPEN_OBJECT_TYPE_URL`
     # @section -- Afdelingen and groepen
     objectTypeUrl: ""
     # @schema
     # required: true
     # minLength: 1
     # @schema
-    # -- (string) Token of the Objects API for groepen.<br/>Env: `GROEPEN_TOKEN`
+    # -- (string) **Required.** Token of the Objects API for groepen.<br/>Env: `GROEPEN_TOKEN`
     # @section -- Afdelingen and groepen
     token: ""
 
@@ -315,14 +315,14 @@ settings:
     # required: true
     # minLength: 1
     # @schema
-    # -- (string) URL of the Haal Centraal BRP Personen API.<br/>Example: `https://proefomgeving.haalcentraal.nl/haalcentraal/api`<br/>Env: `HAAL_CENTRAAL_BASE_URL`
+    # -- (string) **Required.** URL of the Haal Centraal BRP Personen API.<br/>Example: `https://proefomgeving.haalcentraal.nl/haalcentraal/api`<br/>Env: `HAAL_CENTRAAL_BASE_URL`
     # @section -- BRP (Haal Centraal) and KvK
     baseUrl: ""
     # @schema
     # required: true
     # minLength: 1
     # @schema
-    # -- (string) Key for the Haal Centraal API.<br/>Env: `HAAL_CENTRAAL_API_KEY`
+    # -- (string) **Required.** Key for the Haal Centraal API.<br/>Env: `HAAL_CENTRAAL_API_KEY`
     # @section -- BRP (Haal Centraal) and KvK
     apiKey: ""
     # -- (string) Header name to include the user id to send to the Haal Centraal API, for instance when using a proxy. The value of the claim configured in `settings.oidc.medewerkerIdentificatie.claim` is sent. See [Using KISS with a proxy for BRP / KvK](#using-kiss-with-a-proxy-for-brp--kvk).<br/>Env: `HAAL_CENTRAAL_USER_HEADER_NAME`
@@ -354,14 +354,14 @@ settings:
     # required: true
     # minLength: 1
     # @schema
-    # -- (string) URL of the KvK API to query the Handelsregister. This is the path before the version number.<br/>Example: `https://api.kvk.nl/test/api`<br/>Env: `KVK_BASE_URL`
+    # -- (string) **Required.** URL of the KvK API to query the Handelsregister. This is the path before the version number.<br/>Example: `https://api.kvk.nl/test/api`<br/>Env: `KVK_BASE_URL`
     # @section -- BRP (Haal Centraal) and KvK
     baseUrl: ""
     # @schema
     # required: true
     # minLength: 1
     # @schema
-    # -- (string) Key for the KvK API.<br/>Env: `KVK_API_KEY`
+    # -- (string) **Required.** Key for the KvK API.<br/>Env: `KVK_API_KEY`
     # @section -- BRP (Haal Centraal) and KvK
     apiKey: ""
     # -- (string) Header name to include the user id to send to the KvK API, for instance when using a proxy. The value of the claim configured in `settings.oidc.medewerkerIdentificatie.claim` is sent.<br/>Env: `KVK_USER_HEADER_NAME`
@@ -383,27 +383,27 @@ settings:
     # required: true
     # minLength: 1
     # @schema
-    # -- (string) URL of the Objects API where the logboek is stored. See [Logboek configuration](#logboek-configuration).<br/>Env: `LOGBOEK_BASE_URL`
+    # -- (string) **Required.** URL of the Objects API where the logboek is stored. See [Logboek configuration](#logboek-configuration).<br/>Env: `LOGBOEK_BASE_URL`
     # @section -- Logboek (ITA)
     baseUrl: ""
     # @schema
     # required: true
     # minLength: 1
     # @schema
-    # -- (string) URL of the Logboek Object Type.<br/>Example: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/12345678-5ddb-4b1a-a347-e20092031399`<br/>Env: `LOGBOEK_OBJECT_TYPE_URL`
+    # -- (string) **Required.** URL of the Logboek Object Type.<br/>Example: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/12345678-5ddb-4b1a-a347-e20092031399`<br/>Env: `LOGBOEK_OBJECT_TYPE_URL`
     # @section -- Logboek (ITA)
     objectTypeUrl: ""
     # @schema
     # required: true
     # @schema
-    # -- (int) Version number of the Logboek Object Type.<br/>Env: `LOGBOEK_OBJECT_TYPE_VERSION`
+    # -- (int) **Required.** Version number of the Logboek Object Type.<br/>Env: `LOGBOEK_OBJECT_TYPE_VERSION`
     # @section -- Logboek (ITA)
     objectTypeVersion: 1
     # @schema
     # required: true
     # minLength: 1
     # @schema
-    # -- (string) Token for the Objects API for the Logboek.<br/>Env: `LOGBOEK_TOKEN`
+    # -- (string) **Required.** Token for the Objects API for the Logboek.<br/>Env: `LOGBOEK_TOKEN`
     # @section -- Logboek (ITA)
     token: ""
 
@@ -412,7 +412,7 @@ settings:
     # required: true
     # minLength: 1
     # @schema
-    # -- (string) Secret that KISS uses to validate the JWT Token when requesting contactmoment details. See the [managementinformatie chapter of the KISS manual](https://kiss-klantinteractie-servicesysteem.readthedocs.io/nl/stable/manual/managementinformatie.html) on how to use this API.<br/>Env: `MANAGEMENTINFORMATIE_API_KEY`
+    # -- (string) **Required.** Secret that KISS uses to validate the JWT Token when requesting contactmoment details. See the [managementinformatie chapter of the KISS manual](https://kiss-klantinteractie-servicesysteem.readthedocs.io/nl/stable/manual/managementinformatie.html) on how to use this API.<br/>Env: `MANAGEMENTINFORMATIE_API_KEY`
     # @section -- Authentication and authorization
     apiKey: ""
 
@@ -432,21 +432,21 @@ settings:
     # required: true
     # minLength: 1
     # @schema
-    # -- (string) URL of the OpenID Connect Identity Provider.<br/>Env: `OIDC_AUTHORITY`
+    # -- (string) **Required.** URL of the OpenID Connect Identity Provider.<br/>Env: `OIDC_AUTHORITY`
     # @section -- Authentication and authorization
     authority: ""
     # @schema
     # required: true
     # minLength: 1
     # @schema
-    # -- (string) Client ID for access to the OpenID Connect Identity Provider.<br/>Env: `OIDC_CLIENT_ID`
+    # -- (string) **Required.** Client ID for access to the OpenID Connect Identity Provider.<br/>Env: `OIDC_CLIENT_ID`
     # @section -- Authentication and authorization
     clientId: ""
     # @schema
     # required: true
     # minLength: 1
     # @schema
-    # -- (string) Secret for the OpenID Connect Identity Provider.<br/>Env: `OIDC_CLIENT_SECRET`
+    # -- (string) **Required.** Secret for the OpenID Connect Identity Provider.<br/>Env: `OIDC_CLIENT_SECRET`
     # @section -- Authentication and authorization
     clientSecret: ""
     # -- (string) Name of the role for a Kennisbank employee. Must match the name of the role in the Identity Provider. Default: `Kennisbank`. A user with this role can only search the configured sources (Kennisbank, VAC, Smoelenboek, websites).<br/>When PABC is configured, see [PABC configuration](#pabc-configuration).<br/>Env: `OIDC_KENNISBANK_ROLE`
@@ -464,7 +464,7 @@ settings:
       # type: string
       # minLength: 1
       # @schema
-      # -- (string) The claim used to identify the medewerker in the registers. Default: `email`.<br/>Env: `OIDC_MEDEWERKER_IDENTIFICATIE_CLAIM`
+      # -- (string) **Required.** The claim used to identify the medewerker in the registers, for example `email`. Without helm, KISS uses `email` when this is empty.<br/>Env: `OIDC_MEDEWERKER_IDENTIFICATIE_CLAIM`
       # <details><summary>More information</summary>When writing data to e.g. Open Klant or Open Zaak, a `medewerkerIdentificatie.identificatie` is required. Municipalities use different values for this. When integrating with e.g. the e-Suite, this must contain the e-Suite username of the logged in KCM.</details>
       # @section -- Authentication and authorization
       claim: ""
@@ -489,7 +489,7 @@ settings:
   #   type: string
   # minItems: 1
   # @schema
-  # -- (list) RSIN of the organisation that registers the contactmomenten. Several ZGW APIs, including the Klanten and Contactmomenten APIs, require the RSIN of the own organisation when registering specific objects.<br/>Env: `ORGANISATIE_IDS` (separated by `/`)
+  # -- (list) **Required.** RSIN of the organisation that registers the contactmomenten. Several ZGW APIs, including the Klanten and Contactmomenten APIs, require the RSIN of the own organisation when registering specific objects.<br/>Env: `ORGANISATIE_IDS` (separated by `/`)
   # @section -- Organisation
   organisatieIds: []
 
@@ -579,7 +579,7 @@ settings:
   #             required: ["baseUrl", "token"]
   #         required: ["klantinteractie"]
   # @schema
-  # -- (list) Configuration for the different sets of registers for e.g. zaken and klantcontacten. See [Registers configuration](#registers-configuration) for the fields of each set; the file `values.schema.json` of this chart describes the possible configurations.<br/>Env: `REGISTERS__<n>__…`
+  # -- (list) **Required.** Configuration for the different sets of registers for e.g. zaken and klantcontacten. See [Registers configuration](#registers-configuration) for the fields of each set; the file `values.schema.json` of this chart describes the possible configurations.<br/>Env: `REGISTERS__<n>__…`
   # @section -- Registers
   registers: []
 
@@ -619,7 +619,7 @@ settings:
       # required: true
       # minLength: 1
       # @schema
-      # -- (string) URL of the Objects API for Kennisartikelen (PDC producten).<br/>Example: `https://objectenregister.mijngemeente.nl`<br/>Env: `SDG_OBJECTEN_BASE_URL`
+      # -- (string) **Required** when the Kennisbank sync is used. URL of the Objects API for Kennisartikelen (PDC producten).<br/>Example: `https://objectenregister.mijngemeente.nl`<br/>Env: `SDG_OBJECTEN_BASE_URL`
       # @section -- Sync jobs
       baseUrl: ""
       historyLimit: 1
@@ -627,7 +627,7 @@ settings:
       # required: true
       # minLength: 1
       # @schema
-      # -- (string) URL of the Kennisartikel Object Type.<br/>Example: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/f83fdc48-5ddb-4b1a-a347-e20092031399`<br/>Env: `SDG_OBJECT_TYPE_URL`
+      # -- (string) **Required** when the Kennisbank sync is used. URL of the Kennisartikel Object Type.<br/>Example: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/f83fdc48-5ddb-4b1a-a347-e20092031399`<br/>Env: `SDG_OBJECT_TYPE_URL`
       # @section -- Sync jobs
       objectTypeUrl: ""
       resources: {}
@@ -636,7 +636,7 @@ settings:
       # required: true
       # minLength: 1
       # @schema
-      # -- (string) Token for the Objects API for Kennisartikelen.<br/>Env: `SDG_OBJECTEN_TOKEN`
+      # -- (string) **Required** when the Kennisbank sync is used. Token for the Objects API for Kennisartikelen.<br/>Env: `SDG_OBJECTEN_TOKEN`
       # @section -- Sync jobs
       token: ""
 
@@ -742,14 +742,14 @@ settings:
       # required: true
       # minLength: 1
       # @schema
-      # -- (string) Token for the Objects API for VACs. When `manageFromKiss` is `true`, this token needs read and write permissions.<br/>Env: `VAC_OBJECTEN_TOKEN`
+      # -- (string) **Required** when the VAC sync is used. Token for the Objects API for VACs. When `manageFromKiss` is `true`, this token needs read and write permissions.<br/>Env: `VAC_OBJECTEN_TOKEN`
       # @section -- Sync jobs
       token: ""
       # @schema
       # required: true
       # minLength: 1
       # @schema
-      # -- (string) URL of the Objects API for VACs.<br/>Example: `https://objectenregister.mijngemeente.nl`<br/>Env: `VAC_OBJECTEN_BASE_URL`
+      # -- (string) **Required** when the VAC sync is used. URL of the Objects API for VACs.<br/>Example: `https://objectenregister.mijngemeente.nl`<br/>Env: `VAC_OBJECTEN_BASE_URL`
       # @section -- Sync jobs
       baseUrl: ""
       historyLimit: 1
@@ -757,7 +757,7 @@ settings:
       # required: true
       # minLength: 1
       # @schema
-      # -- (string) URL of the VAC Object Type.<br/>Example: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/f83fdc48-5ddb-4b1a-a347-e20092031399`<br/>Env: `VAC_OBJECT_TYPE_URL`
+      # -- (string) **Required** when the VAC sync is used. URL of the VAC Object Type.<br/>Example: `https://objecttypenregister.mijngemeente.nl/api/v2/objecttypes/f83fdc48-5ddb-4b1a-a347-e20092031399`<br/>Env: `VAC_OBJECT_TYPE_URL`
       # @section -- Sync jobs
       objectTypeUrl: ""
       # -- (int) Version number of the VAC Object Type. When `manageFromKiss` is `true`, KISS writes VACs to the Objects API and must send the version of the object type. Which version is the most recent can differ per municipality.<br/>Env: `VAC_OBJECT_TYPE_VERSION`

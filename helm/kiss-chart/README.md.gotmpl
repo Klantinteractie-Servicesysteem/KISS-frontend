@@ -11,6 +11,7 @@ This README is the single source of documentation for the configuration of KISS.
 
 ## General rules
 
+- Settings marked **Required** must be filled in. Without them, the chart can't be installed (the json schema of this chart checks this).
 - Some API keys and secrets that KISS uses to query external registers must be **at least 32 characters** long. This is mentioned with the setting.
 - Lists become environment variables with an index: the first item gets `__0__` as infix, the second `__1__`, and so on. For example `settings.registers[0].klantinteractie.baseUrl` becomes `REGISTERS__0__KLANTINTERACTIE_BASE_URL`.
 
