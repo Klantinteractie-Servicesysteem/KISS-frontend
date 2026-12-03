@@ -306,10 +306,8 @@ export const useContactmomentStore = defineStore("contactmoment", {
 
       const newMoment = this.initContactmoment();
       if (options?.telefoonnummer) {
-        const contactverzoek = newMoment.huidigeVraag.contactverzoek;
-        contactverzoek.telefoonnummer1 = options.telefoonnummer;
-        // het contactverzoek wordt direct geactiveerd, zodat het meegenomen wordt bij afhandeling
-        contactverzoek.isActive = true;
+        newMoment.huidigeVraag.contactverzoek.telefoonnummer1 =
+          options.telefoonnummer;
       }
       this.contactmomenten.unshift(newMoment);
       this.switchContactmoment(newMoment);

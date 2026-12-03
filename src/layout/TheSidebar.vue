@@ -103,13 +103,8 @@ const state = ensureState({
 
 watch(
   () => contactmomentStore.huidigContactmoment?.huidigeVraag,
-  (vraag) => {
+  () => {
     state.reset();
-
-    // a contact request (i.e. via a URL containing a phone number) opens the contact request tab directly
-    if (vraag?.contactverzoek.isActive) {
-      state.value.currentNotitieTab = NotitieTabs.Contactverzoek;
-    }
   },
 );
 
