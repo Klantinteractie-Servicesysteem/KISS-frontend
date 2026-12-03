@@ -130,6 +130,9 @@ import { ensureState } from "@/stores/create-store";
 import { type Berichttype, berichtTypes } from "@/features/werkbericht/types";
 import SeedBeheer from "@/features/beheer/SeedBeheer.vue";
 import { useLoader } from "@/services";
+import { useStartContactmomentFromUrl } from "@/features/contact/contactmoment/use-start-from-url";
+
+useStartContactmomentFromUrl();
 
 const state = ensureState({
   stateId: "HomeView",

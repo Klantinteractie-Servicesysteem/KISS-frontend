@@ -301,10 +301,14 @@ export const useContactmomentStore = defineStore("contactmoment", {
         route: "",
       };
     },
-    async start() {
+    async start(options?: { telefoonnummer?: string }) {
       await this.loadVragenSets();
 
       const newMoment = this.initContactmoment();
+      if (options?.telefoonnummer) {
+        newMoment.huidigeVraag.contactverzoek.telefoonnummer1 =
+          options.telefoonnummer;
+      }
       this.contactmomenten.unshift(newMoment);
       this.switchContactmoment(newMoment);
       this.contactmomentLoopt = true;

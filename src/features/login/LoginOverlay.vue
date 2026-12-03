@@ -20,7 +20,7 @@
 import { ref, watch } from "vue";
 import SimpleSpinner from "@/components/SimpleSpinner.vue";
 import { handleLogin } from "@/services";
-import { loginUrl, redirectUrl, sessionStorageKey } from "./config";
+import { buildLoginUrl, redirectUrl, sessionStorageKey } from "./config";
 import { useUserStore } from "@/stores/user";
 import { logoutUrl } from "./config";
 import { fetchUser } from "./service";
@@ -129,7 +129,7 @@ function onLinkClick(e: Event) {
 }
 
 function redirectToLogin() {
-  window.location.href = loginUrl;
+  window.location.href = buildLoginUrl(window.location);
 }
 
 // in case of a session expiry, you have a minute to log in again.
