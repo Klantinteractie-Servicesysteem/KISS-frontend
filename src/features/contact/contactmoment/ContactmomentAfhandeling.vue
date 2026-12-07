@@ -520,6 +520,14 @@ onMounted(async () => {
   for (const vraag of contactmomentStore.huidigContactmoment.vragen) {
     if (vraag.contactverzoek.isActive) {
       vraag.gespreksresultaat = CONTACTVERZOEK_GEMAAKT;
+    } else if (
+      !vraag.gespreksresultaat &&
+      contactmomentStore.huidigContactmoment.telefoonnummerFromUrl &&
+      vraag.contactverzoek.telefoonnummer1
+    ) {
+      // started via url with a telefoonnummer: show the contactverzoek (with that number),
+      // medewerker can still choose another gespreksresultaat
+      vraag.gespreksresultaat = CONTACTVERZOEK_GEMAAKT;
     }
     if (!vraag.kanaal) {
       vraag.kanaal = userStore.preferences.kanaal;
