@@ -21,6 +21,7 @@ namespace Kiss.Bff.Config.Permissions
         linksread,
         linksbeheer,
         vacsbeheer,
+        zoekinstellingenbeheer,
     }
 
     /// <summary>
