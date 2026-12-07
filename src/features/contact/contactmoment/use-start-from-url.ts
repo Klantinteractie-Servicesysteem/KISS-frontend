@@ -6,13 +6,13 @@ import { useStartContactmoment } from "./use-start-contactmoment";
 export const telefoonnummerQueryParam = "telefoonnummer";
 
 /**
- * Reads the telefoonnummer from the query value.
- * The number is not validated here: an invalid number is prefilled,
- * (the contactverzoek form marks the field as invalid.)
+ * Reads the telefoonnummer from the query value. check: at most 15 digits
+ * optionally preceded by a +. Anything else is ignored (the field stays empty)
  */
 export function parseTelefoonnummer(raw: unknown): string | undefined {
   if (typeof raw !== "string") return undefined;
-  return raw.trim() || undefined;
+  const nummer = raw.trim();
+  return /^\+?\d{1,15}$/.test(nummer) ? nummer : undefined;
 }
 
 /**

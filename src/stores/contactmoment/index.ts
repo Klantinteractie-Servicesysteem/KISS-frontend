@@ -75,9 +75,9 @@ export type ContactVerzoekMedewerker = {
 };
 
 export enum ActorType {
-  "afdeling",
-  "groep",
-  "medewerker",
+  afdeling,
+  groep,
+  medewerker,
 }
 
 export type ContactmomentContactVerzoek = {
@@ -160,17 +160,33 @@ export interface ContactmomentState {
   huidigeVraag: Vraag;
   session: Session;
   route: string;
+  telefoonnummerFromUrl?: string;
+}
+
+function getTelefoonnummerVoorContactverzoek(
+  klant: ContactmomentKlant,
+  telefoonnummerFromUrl?: string,
+) {
+  const klantnummer = klant.telefoonnummers.find(Boolean);
+  return telefoonnummerFromUrl &&
+    (!klantnummer || klantnummer !== telefoonnummerFromUrl)
+    ? telefoonnummerFromUrl
+    : klantnummer;
 }
 
 function mapKlantToContactverzoek(
   klant: ContactmomentKlant,
   contactverzoek: ContactmomentContactVerzoek,
+  telefoonnummerFromUrl?: string,
 ) {
   if (!contactverzoek.isActive) {
     contactverzoek.achternaam = klant.achternaam;
     contactverzoek.voornaam = klant.voornaam;
     contactverzoek.voorvoegselAchternaam = klant.voorvoegselAchternaam;
-    contactverzoek.telefoonnummer1 = klant.telefoonnummers.find(Boolean);
+    contactverzoek.telefoonnummer1 = getTelefoonnummerVoorContactverzoek(
+      klant,
+      telefoonnummerFromUrl,
+    );
     contactverzoek.emailadres = klant.emailadressen.find(Boolean);
     contactverzoek.organisatie = klant.bedrijfsnaam;
   }
@@ -306,6 +322,7 @@ export const useContactmomentStore = defineStore("contactmoment", {
 
       const newMoment = this.initContactmoment();
       if (options?.telefoonnummer) {
+        newMoment.telefoonnummerFromUrl = options.telefoonnummer;
         newMoment.huidigeVraag.contactverzoek.telefoonnummer1 =
           options.telefoonnummer;
       }
@@ -338,6 +355,11 @@ export const useContactmomentStore = defineStore("contactmoment", {
       const { huidigContactmoment } = this;
       if (!huidigContactmoment) return;
 
+      if (huidigContactmoment.telefoonnummerFromUrl) {
+        nieuweVraag.contactverzoek.telefoonnummer1 =
+          huidigContactmoment.telefoonnummerFromUrl;
+      }
+
       if (huidigContactmoment.huidigeVraag.klanten) {
         nieuweVraag.klanten = huidigContactmoment.huidigeVraag.klanten.map(
           (klantKoppeling) => ({
@@ -349,6 +371,7 @@ export const useContactmomentStore = defineStore("contactmoment", {
           mapKlantToContactverzoek(
             activeKlanten[0].klant,
             nieuweVraag.contactverzoek,
+            huidigContactmoment.telefoonnummerFromUrl,
           );
         }
       }
@@ -463,7 +486,11 @@ export const useContactmomentStore = defineStore("contactmoment", {
         x.shouldStore = false;
       });
 
-      mapKlantToContactverzoek(klant, contactverzoek);
+      mapKlantToContactverzoek(
+        klant,
+        contactverzoek,
+        huidigContactmoment.telefoonnummerFromUrl,
+      );
 
       const match = huidigeVraag.klanten.find(
         (x) =>
