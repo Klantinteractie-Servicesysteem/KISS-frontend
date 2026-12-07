@@ -8,6 +8,14 @@
   <template v-else-if="precision !== undefined">
     <beheer-form @submit="submit">
       <template #formFields>
+        <utrecht-heading :level="2">Zoekprecisie</utrecht-heading>
+        <p>
+          Bepaalt hoe strikt er wordt gezocht. Een lagere waarde geeft meer
+          resultaten (ook minder relevante, en woorden mogen in verschillende
+          velden voorkomen). Een hogere waarde geeft minder, maar preciezere
+          resultaten. Vanaf {{ STRICT_FROM_PRECISION }} worden typefouten niet
+          meer opgevangen. De standaardwaarde is {{ DEFAULT_PRECISION }}.
+        </p>
         <label for="precision" class="utrecht-form-label">
           <span>Zoekprecisie ({{ MIN_PRECISION }} - {{ MAX_PRECISION }})</span>
           <input
@@ -21,13 +29,36 @@
             required
           />
         </label>
-        <p>
-          Bepaalt hoe strikt er wordt gezocht. Een lagere waarde geeft meer
-          resultaten (ook minder relevante, en woorden mogen in verschillende
-          velden voorkomen). Een hogere waarde geeft minder, maar preciezere
-          resultaten. Vanaf {{ STRICT_FROM_PRECISION }} worden typefouten niet
-          meer opgevangen. De standaardwaarde is {{ DEFAULT_PRECISION }}.
-        </p>
+
+        <template v-if="sources.length">
+          <utrecht-heading :level="2">Bronnen</utrecht-heading>
+          <p>
+            Geef bronnen onderling meer of minder gewicht in de zoekresultaten.
+            Een bron met een hoger gewicht komt gemiddeld hoger in de
+            resultaten. Het is geen vaste volgorde: een zeer goede treffer uit
+            een bron met een laag gewicht kan nog steeds boven een zwakke
+            treffer uit een bron met een hoog gewicht staan. De standaardwaarde
+            is {{ defaultWeight }} (gewicht {{ minWeight }} - {{ maxWeight }}).
+          </p>
+          <label
+            v-for="source in sources"
+            :key="source.index"
+            :for="`weight-${source.index}`"
+            class="utrecht-form-label"
+          >
+            <span>{{ source.name }}</span>
+            <input
+              class="utrecht-textbox utrecht-textbox--html-input"
+              type="number"
+              :id="`weight-${source.index}`"
+              v-model.number="source.weight"
+              :min="minWeight"
+              :max="maxWeight"
+              step="0.1"
+              required
+            />
+          </label>
+        </template>
       </template>
       <template #formMenuListItems>
         <li>
@@ -59,12 +90,26 @@ const STRICT_FROM_PRECISION = 8;
 const loading = ref(false);
 const precision = ref<number>();
 
+const minWeight = 0.1;
+const maxWeight = 10;
+const defaultWeight = 1;
+
+type Source = { index: string; name: string; weight: number };
+const sources = ref<Source[]>([]);
+
 const showError = (message?: string) => {
   toast({
     text: message ?? "Er is een fout opgetreden. Probeer het later opnieuw.",
     type: "error",
   });
 };
+
+const put = (url: string, body: unknown) =>
+  fetchLoggedIn(url, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
 
 const submit = async () => {
   if (
@@ -78,14 +123,30 @@ const submit = async () => {
     return;
   }
 
+  if (
+    sources.value.some(
+      (s) =>
+        !Number.isFinite(s.weight) ||
+        s.weight < minWeight ||
+        s.weight > maxWeight,
+    )
+  ) {
+    showError(
+      `Vul bij elke bron een gewicht in tussen ${minWeight} en ${maxWeight}.`,
+    );
+    return;
+  }
+
   loading.value = true;
   try {
-    const response = await fetchLoggedIn("/api/zoekinstellingen", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ precision: precision.value }),
-    });
-    if (!response.ok) {
+    const responses = await Promise.all([
+      put("/api/zoekinstellingen", { precision: precision.value }),
+      put(
+        "/api/zoekinstellingen/bronnen",
+        sources.value.map(({ index, weight }) => ({ index, weight })),
+      ),
+    ]);
+    if (responses.some((r) => !r.ok)) {
       showError();
       return;
     }
@@ -100,12 +161,16 @@ const submit = async () => {
 onMounted(async () => {
   loading.value = true;
   try {
-    const response = await fetchLoggedIn("/api/zoekinstellingen");
-    if (!response.ok) {
+    const [settings, bronnen] = await Promise.all([
+      fetchLoggedIn("/api/zoekinstellingen"),
+      fetchLoggedIn("/api/zoekinstellingen/bronnen"),
+    ]);
+    if (!settings.ok || !bronnen.ok) {
       showError();
       return;
     }
-    precision.value = (await response.json()).precision;
+    precision.value = (await settings.json()).precision;
+    sources.value = await bronnen.json();
   } catch {
     showError();
   } finally {
