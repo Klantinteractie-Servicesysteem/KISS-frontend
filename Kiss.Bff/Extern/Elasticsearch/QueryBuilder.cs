@@ -9,21 +9,36 @@
     {
         private const int PageSize = 10;
 
-        public static object BuildGlobalSearchQuery(SearchRequest request, string[] fields, string[] excludedSourceFields)
+        public static object BuildGlobalSearchQuery(SearchRequest request, string[] fields, string[] excludedSourceFields, int precision = SearchPrecision.Default)
         {
             var page = Math.Max(1, request.Page);
+            var settings = SearchPrecision.For(precision);
 
-            var multiMatch = new
+            object MultiMatch(string query, string? minimumShouldMatch)
             {
-                multi_match = new
+                var multiMatch = new Dictionary<string, object> { ["query"] = query };
+                if (minimumShouldMatch != null) multiMatch["minimum_should_match"] = minimumShouldMatch;
+                if (settings.Fuzzy) multiMatch["fuzziness"] = "AUTO";
+                multiMatch["type"] = "best_fields";
+                multiMatch["fields"] = fields;
+                return new { multi_match = multiMatch };
+            }
+
+            var terms = request.Query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+            object shouldBool;
+            if (settings.TermsInSameField || terms.Length == 0)
+            {
+                shouldBool = new { should = new[] { MultiMatch(request.Query, settings.MinimumShouldMatch) } };
+            }
+            else
+            {
+                // every term is matched on its own, so terms can be found in different fields
+                shouldBool = new
                 {
-                    query = request.Query,
-                    minimum_should_match = "100%",
-                    fuzziness = "AUTO",
-                    type = "best_fields",
-                    fields,
-                }
-            };
+                    should = terms.Select(t => MultiMatch(t, null)).ToArray(),
+                    minimum_should_match = settings.MinimumShouldMatch,
+                };
+            }
 
             // matches the original App Search template shape:
             //   bool.must.bool.must.[bool.should.[multi_match]]
@@ -39,13 +54,20 @@
                             {
                                 new
                                 {
-                                    @bool = new { should = new[] { multiMatch } }
+                                    @bool = shouldBool
                                 }
                             }
                         }
                     }
                 }
             };
+
+            var completion = new Dictionary<string, object>
+            {
+                ["field"] = "_completion",
+                ["skip_duplicates"] = true,
+            };
+            if (settings.Fuzzy) completion["fuzzy"] = new { };
 
             return new
             {
@@ -58,12 +80,7 @@
                     suggestions = new
                     {
                         prefix = request.Query,
-                        completion = new
-                        {
-                            field = "_completion",
-                            skip_duplicates = true,
-                            fuzzy = new { },
-                        }
+                        completion
                     }
                 },
                 query = baseQuery,
