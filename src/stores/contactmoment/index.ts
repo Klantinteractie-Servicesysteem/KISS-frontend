@@ -160,6 +160,7 @@ export interface ContactmomentState {
   huidigeVraag: Vraag;
   session: Session;
   route: string;
+  telefoonnummerFromUrl?: string;
 }
 
 function mapKlantToContactverzoek(
@@ -306,6 +307,7 @@ export const useContactmomentStore = defineStore("contactmoment", {
 
       const newMoment = this.initContactmoment();
       if (options?.telefoonnummer) {
+        newMoment.telefoonnummerFromUrl = options.telefoonnummer;
         newMoment.huidigeVraag.contactverzoek.telefoonnummer1 =
           options.telefoonnummer;
       }
