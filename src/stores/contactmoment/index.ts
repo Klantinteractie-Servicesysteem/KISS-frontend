@@ -75,9 +75,9 @@ export type ContactVerzoekMedewerker = {
 };
 
 export enum ActorType {
-  afdeling,
-  groep,
-  medewerker,
+  "afdeling",
+  "groep",
+  "medewerker",
 }
 
 export type ContactmomentContactVerzoek = {
