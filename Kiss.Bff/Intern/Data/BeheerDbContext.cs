@@ -70,8 +70,15 @@ namespace Kiss.Bff.Beheer.Data
                 z.Property(p => p.Id).ValueGeneratedNever();
                 z.ToTable(t => t.HasCheckConstraint("CK_ZoekInstellingen_Singleton", "\"Id\" = 1"));
             });
+
+            modelBuilder.Entity<ZoekBronInstelling>(z =>
+            {
+                z.HasKey(p => p.Index);
+                z.Property(p => p.Index).HasMaxLength(255);
+            });
         }
 
+        public DbSet<ZoekBronInstelling> ZoekBronInstellingen { get; set; } = null!;
         public DbSet<ZoekInstelling> ZoekInstellingen { get; set; } = null!;
         public DbSet<Bericht> Berichten { get; set; } = null!;
         public DbSet<Skill> Skills { get; set; } = null!;
