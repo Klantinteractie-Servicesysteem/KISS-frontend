@@ -14,7 +14,8 @@ namespace Kiss.Bff.Extern.Elasticsearch
         IsKcm isKcm,
         ClaimsPrincipal user,
         IConfiguration configuration,
-        ISearchPrecisionProvider precisionProvider)
+        ISearchPrecisionProvider precisionProvider,
+        ISearchSourceWeightProvider sourceWeightProvider)
     {
         private const string SmoelenboekIndex = "search-smoelenboek";
         private const string MetadataCacheKey = "elasticsearch_metadata";
@@ -81,7 +82,7 @@ namespace Kiss.Bff.Extern.Elasticsearch
 
             var precision = await precisionProvider.GetPrecision(cancellationToken);
             var settings = SearchPrecision.For(precision);
-
+            var sourceWeights = await sourceWeightProvider.GetWeights(cancellationToken);
             var excludes = GetExcludedFieldsForUser();
             var fields = metadata.Fields
                 .Where(f => !excludes.Any(ex => f.StartsWith(ex, StringComparison.OrdinalIgnoreCase)))
@@ -94,7 +95,7 @@ namespace Kiss.Bff.Extern.Elasticsearch
             IReadOnlyCollection<string> indices = request.Filters is { Count: > 0 } filters
                 ? filters.Select(f => f.Index).Where(knownIndices.Contains).Distinct().OrderBy(x => x).ToArray()
                 : knownIndices;
-            var query = QueryBuilder.BuildGlobalSearchQuery(request, fields, excludes, precision);
+            var query = QueryBuilder.BuildGlobalSearchQuery(request, fields, excludes, precision, sourceWeights);
             var response = await PostSearch<ElasticResponse>(indices, query, cancellationToken);
             NormalizeLegacyBodyField(response);
             return response;
