@@ -281,12 +281,9 @@
             @input="setActive"
           />
         </label>
-        <fieldset
-          v-if="telefoonnummerOptions"
-          class="utrecht-form-fieldset telefoonnummer-selection"
-        >
+        <fieldset v-if="telefoonnummerOptions" class="utrecht-form-fieldset">
           <legend class="utrecht-form-label">Telefoonnummer 1</legend>
-          <p class="telefoonnummer-selection-toelichting">
+          <p>
             De beller belt met een ander nummer dan in de persoonsgegevens
             bekend is. Welk nummer wil je registreren bij het contactverzoek?
           </p>
@@ -770,16 +767,6 @@ textarea {
 fieldset {
   display: grid;
   gap: var(--spacing-extrasmall);
-}
-
-.telefoonnummer-selection {
-  border: 0;
-  padding: 0;
-  margin: 0;
-
-  .telefoonnummer-selection-toelichting {
-    margin: 0;
-  }
 }
 
 .radio-group {
