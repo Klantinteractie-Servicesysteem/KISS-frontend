@@ -15,12 +15,16 @@ namespace Kiss.Bff.Test
             bool isKennisbank = false,
             bool isKcm = true,
             string excludedFields = "",
-            int precision = SearchPrecision.Default)
+            int precision = SearchPrecision.Default,
+            Dictionary<string, double>? sourceWeights = null)
         {
             var configuration = new Mock<IConfiguration>();
             configuration.Setup(c => c["ELASTIC_EXCLUDED_FIELDS_KENNISBANK"]).Returns(excludedFields);
             var precisionProvider = new Mock<ISearchPrecisionProvider>();
             precisionProvider.Setup(p => p.GetPrecision(It.IsAny<CancellationToken>())).ReturnsAsync(precision);
+            var weightProvider = new Mock<ISearchSourceWeightProvider>();
+            weightProvider.Setup(p => p.GetWeights(It.IsAny<CancellationToken>()))
+                .ReturnsAsync(sourceWeights ?? new Dictionary<string, double>());
 
             var http = new MockHttpMessageHandler();
             var httpClient = http.ToHttpClient();
@@ -33,7 +37,8 @@ namespace Kiss.Bff.Test
                 _ => isKcm,
                 null!,
                 configuration.Object,
-                precisionProvider.Object);
+                precisionProvider.Object,
+                weightProvider.Object);
 
             return (service, http);
         }
@@ -317,6 +322,69 @@ namespace Kiss.Bff.Test
 
             Assert.AreEqual(1, should.GetArrayLength());
             Assert.AreEqual("!", should[0].GetProperty("multi_match").GetProperty("query").GetString());
+        }
+
+        [TestMethod]
+        public void NoSourceWeights_KeepsLegacyIndicesBoost()
+        {
+            var boost = BuildQuery("foo", null).GetProperty("indices_boost");
+
+            Assert.AreEqual("""[{"*":10}]""", boost.GetRawText());
+        }
+
+        [TestMethod]
+        public void SourceWeights_AreListedBeforeFallback()
+        {
+            var request = new SearchRequest("foo", 1, []);
+            var weights = new Dictionary<string, double>
+            {
+                ["search-vac"] = 0.5,
+                ["search-kennisbank"] = 2,
+                ["search-unchanged"] = 1,
+            };
+            var root = JsonSerializer.SerializeToElement(
+                QueryBuilder.BuildGlobalSearchQuery(request, ["title^1"], [], SearchPrecision.Default, weights));
+
+            Assert.AreEqual(
+                """[{"search-kennisbank":20},{"search-vac":5},{"*":10}]""",
+                root.GetProperty("indices_boost").GetRawText());
+        }
+
+        [TestMethod]
+        public async Task GlobalSearch_IgnoresWeightsOfUnknownIndices()
+        {
+            var (service, http) = BuildService(sourceWeights: new()
+            {
+                ["search-vac"] = 2,
+                ["search-deleted"] = 3,
+            });
+            RespondToFieldCaps(http, "search-vac");
+
+            string? body = null;
+            http.When(HttpMethod.Post, "https://elasticsearch.example.com/*/_search")
+                .With(r => { body = r.Content!.ReadAsStringAsync().Result; return true; })
+                .Respond("application/json", JsonSerializer.Serialize(new
+                {
+                    hits = new { total = new { value = 0 }, hits = Array.Empty<object>() }
+                }));
+
+            await service.GlobalSearch(new SearchRequest("foo", 1, []), CancellationToken.None);
+
+            Assert.IsNotNull(body);
+            StringAssert.Contains(body, "\"search-vac\":20");
+            Assert.IsFalse(body.Contains("search-deleted"));
+        }
+
+        [TestMethod]
+        [DataRow(0.1, true)]
+        [DataRow(1, true)]
+        [DataRow(10, true)]
+        [DataRow(0.09, false)]
+        [DataRow(10.1, false)]
+        [DataRow(double.NaN, false)]
+        public void SourceWeight_IsValidWithinRange(double weight, bool expected)
+        {
+            Assert.AreEqual(expected, SearchSourceWeight.IsValid(weight));
         }
 
         [TestMethod]

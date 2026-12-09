@@ -9,7 +9,7 @@
     {
         private const int PageSize = 10;
 
-        public static object BuildGlobalSearchQuery(SearchRequest request, string[] fields, string[] excludedSourceFields, int precision = SearchPrecision.Default)
+        public static object BuildGlobalSearchQuery(SearchRequest request, string[] fields, string[] excludedSourceFields, int precision = SearchPrecision.Default, IReadOnlyDictionary<string, double>? sourceWeights = null)
         {
             var page = Math.Max(1, request.Page);
             var settings = SearchPrecision.For(precision);
@@ -84,12 +84,22 @@
             };
             if (settings.Fuzzy) completion["fuzzy"] = new { };
 
+            // the base boost of 10 applies to every index; sources with their own weight are listed
+            // first, so they take precedence over the "*" fallback
+            const int BaseIndexBoost = 10;
+            var indicesBoost = (sourceWeights ?? new Dictionary<string, double>())
+                .Where(kv => kv.Value != SearchSourceWeight.Default)
+                .OrderBy(kv => kv.Key, StringComparer.Ordinal)
+                .Select(kv => new Dictionary<string, double> { [kv.Key] = kv.Value * BaseIndexBoost })
+                .Append(new Dictionary<string, double> { ["*"] = BaseIndexBoost })
+                .ToArray();
+
             return new
             {
                 from = (page - 1) * PageSize,
                 size = PageSize,
                 _source = new { excludes = excludedSourceFields },
-                indices_boost = new[] { new Dictionary<string, int> { ["*"] = 10 } },
+                indices_boost = indicesBoost,
                 suggest = new
                 {
                     suggestions = new
