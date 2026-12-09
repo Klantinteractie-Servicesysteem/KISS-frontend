@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Kiss.Bff.Intern.Zoeken
 {
-    [Route("api/zoekinstellingen")]
+    [Route("api/zoekinstellingen/precisie")]
     [ApiController]
     public class ZoekInstellingenController(BeheerDbContext context, ISearchPrecisionProvider precisionProvider) : ControllerBase
     {
