@@ -351,6 +351,31 @@ namespace Kiss.Bff.Test
         }
 
         [TestMethod]
+        public async Task GlobalSearch_IgnoresWeightsOfUnknownIndices()
+        {
+            var (service, http) = BuildService(sourceWeights: new()
+            {
+                ["search-vac"] = 2,
+                ["search-deleted"] = 3,
+            });
+            RespondToFieldCaps(http, "search-vac");
+
+            string? body = null;
+            http.When(HttpMethod.Post, "https://elasticsearch.example.com/*/_search")
+                .With(r => { body = r.Content!.ReadAsStringAsync().Result; return true; })
+                .Respond("application/json", JsonSerializer.Serialize(new
+                {
+                    hits = new { total = new { value = 0 }, hits = Array.Empty<object>() }
+                }));
+
+            await service.GlobalSearch(new SearchRequest("foo", 1, []), CancellationToken.None);
+
+            Assert.IsNotNull(body);
+            StringAssert.Contains(body, "\"search-vac\":20");
+            Assert.IsFalse(body.Contains("search-deleted"));
+        }
+
+        [TestMethod]
         [DataRow(0.1, true)]
         [DataRow(1, true)]
         [DataRow(10, true)]
