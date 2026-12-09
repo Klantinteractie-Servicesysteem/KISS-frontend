@@ -38,7 +38,8 @@
             resultaten. Het is geen vaste volgorde: een zeer goede treffer uit
             een bron met een laag gewicht kan nog steeds boven een zwakke
             treffer uit een bron met een hoog gewicht staan. De standaardwaarde
-            is {{ defaultWeight }} (gewicht {{ minWeight }} - {{ maxWeight }}).
+            is {{ DEFAULT_WEIGHT }} (gewicht {{ MIN_WEIGHT }} -
+            {{ MAX_WEIGHT }}).
           </p>
           <label
             v-for="source in sources"
@@ -52,8 +53,8 @@
               type="number"
               :id="`weight-${source.index}`"
               v-model.number="source.weight"
-              :min="minWeight"
-              :max="maxWeight"
+              :min="MIN_WEIGHT"
+              :max="MAX_WEIGHT"
               step="0.1"
               required
             />
@@ -90,9 +91,9 @@ const STRICT_FROM_PRECISION = 8;
 const loading = ref(false);
 const precision = ref<number>();
 
-const minWeight = 0.1;
-const maxWeight = 10;
-const defaultWeight = 1;
+const MIN_WEIGHT = 0.1;
+const MAX_WEIGHT = 10;
+const DEFAULT_WEIGHT = 1;
 
 type Source = { index: string; name: string; weight: number };
 const sources = ref<Source[]>([]);
@@ -127,28 +128,35 @@ const submit = async () => {
     sources.value.some(
       (s) =>
         !Number.isFinite(s.weight) ||
-        s.weight < minWeight ||
-        s.weight > maxWeight,
+        s.weight < MIN_WEIGHT ||
+        s.weight > MAX_WEIGHT,
     )
   ) {
     showError(
-      `Vul bij elke bron een gewicht in tussen ${minWeight} en ${maxWeight}.`,
+      `Vul bij elke bron een gewicht in tussen ${MIN_WEIGHT} en ${MAX_WEIGHT}.`,
     );
     return;
   }
 
   loading.value = true;
   try {
-    const responses = await Promise.all([
-      put("/api/zoekinstellingen", { precision: precision.value }),
-      put(
-        "/api/zoekinstellingen/bronnen",
-        sources.value.map(({ index, weight }) => ({ index, weight })),
-      ),
-    ]);
-    if (responses.some((r) => !r.ok)) {
-      showError();
-      return;
+    // sequential, so a rejected first request prevents the second from being applied
+    const requests = [
+      () =>
+        put(
+          "/api/zoekinstellingen/bronnen",
+          sources.value.map(({ index, weight }) => ({ index, weight })),
+        ),
+      () =>
+        put("/api/zoekinstellingen/precisie", { precision: precision.value }),
+    ];
+    for (const request of requests) {
+      const response = await request();
+      if (!response.ok) {
+        const message = await response.text().catch(() => "");
+        showError(message || undefined);
+        return;
+      }
     }
     toast({ text: "opgeslagen" });
   } catch {
@@ -162,7 +170,7 @@ onMounted(async () => {
   loading.value = true;
   try {
     const [settings, bronnen] = await Promise.all([
-      fetchLoggedIn("/api/zoekinstellingen"),
+      fetchLoggedIn("/api/zoekinstellingen/precisie"),
       fetchLoggedIn("/api/zoekinstellingen/bronnen"),
     ]);
     if (!settings.ok || !bronnen.ok) {
