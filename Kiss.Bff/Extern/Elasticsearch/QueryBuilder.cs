@@ -24,7 +24,10 @@
                 return new { multi_match = multiMatch };
             }
 
-            var terms = request.Query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+            // terms without letters or digits (e.g. "!") are removed by the analyzers, so they could never match
+            var terms = request.Query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
+                .Where(t => t.Any(char.IsLetterOrDigit))
+                .ToArray();
             object shouldBool;
             if (settings.TermsInSameField || terms.Length == 0)
             {
@@ -32,11 +35,23 @@
             }
             else
             {
-                // every term is matched on its own, so terms can be found in different fields
+                // Every term is matched on its own, so terms can be found in different fields.
+                // The analyzers can also drop terms (e.g. stopwords), which makes such a term impossible to match.
+                // The level 7 query is therefore an alternative, so a loose level never finds less than level 7.
                 shouldBool = new
                 {
-                    should = terms.Select(t => MultiMatch(t, null)).ToArray(),
-                    minimum_should_match = settings.MinimumShouldMatch,
+                    should = new object[]
+                    {
+                        new
+                        {
+                            @bool = new
+                            {
+                                should = terms.Select(t => MultiMatch(t, null)).ToArray(),
+                                minimum_should_match = settings.MinimumShouldMatch,
+                            }
+                        },
+                        MultiMatch(request.Query, SearchPrecision.For(SearchPrecision.Default).MinimumShouldMatch),
+                    },
                 };
             }
 

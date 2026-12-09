@@ -276,13 +276,47 @@ namespace Kiss.Bff.Test
         [TestMethod]
         public void LoosePrecision_MatchesEveryTermSeparately()
         {
-            var shouldBool = ShouldBool(BuildQuery("foo bar baz", 3));
+            var perTerm = ShouldBool(BuildQuery("foo bar baz", 3)).GetProperty("should")[0].GetProperty("bool");
 
-            var terms = shouldBool.GetProperty("should").EnumerateArray()
+            var terms = perTerm.GetProperty("should").EnumerateArray()
                 .Select(s => s.GetProperty("multi_match").GetProperty("query").GetString())
                 .ToArray();
             CollectionAssert.AreEqual(new[] { "foo", "bar", "baz" }, terms);
-            Assert.AreEqual("2<-50%", shouldBool.GetProperty("minimum_should_match").GetString());
+            Assert.AreEqual("2<-50%", perTerm.GetProperty("minimum_should_match").GetString());
+        }
+
+        [TestMethod]
+        [DataRow(1)]
+        [DataRow(3)]
+        [DataRow(6)]
+        public void LoosePrecision_KeepsLevel7QueryAsAlternative(int precision)
+        {
+            // stopwords can be dropped by the analyzers, so only the full query is guaranteed to match like level 7
+            var alternative = ShouldBool(BuildQuery("de fiets", precision)).GetProperty("should")[1].GetProperty("multi_match");
+
+            Assert.AreEqual("de fiets", alternative.GetProperty("query").GetString());
+            Assert.AreEqual("100%", alternative.GetProperty("minimum_should_match").GetString());
+            Assert.AreEqual("AUTO", alternative.GetProperty("fuzziness").GetString());
+        }
+
+        [TestMethod]
+        public void LoosePrecision_IgnoresTermsWithoutLettersOrDigits()
+        {
+            var perTerm = ShouldBool(BuildQuery("fiets ! bike", 6)).GetProperty("should")[0].GetProperty("bool");
+
+            var terms = perTerm.GetProperty("should").EnumerateArray()
+                .Select(s => s.GetProperty("multi_match").GetProperty("query").GetString())
+                .ToArray();
+            CollectionAssert.AreEqual(new[] { "fiets", "bike" }, terms);
+        }
+
+        [TestMethod]
+        public void LoosePrecision_WithOnlyPunctuation_UsesFullQuery()
+        {
+            var should = ShouldBool(BuildQuery("!", 6)).GetProperty("should");
+
+            Assert.AreEqual(1, should.GetArrayLength());
+            Assert.AreEqual("!", should[0].GetProperty("multi_match").GetProperty("query").GetString());
         }
 
         [TestMethod]
