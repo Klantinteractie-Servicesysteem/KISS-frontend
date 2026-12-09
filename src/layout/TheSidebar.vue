@@ -52,6 +52,7 @@
                     contactmomentStore.huidigContactmoment.huidigeVraag
                       .contactverzoek
                   "
+                  :telefoonnummer-options="telefoonnummerOptions"
                 />
               </form>
             </tab-list-item>
@@ -72,7 +73,8 @@ import ContactverzoekFormulier from "@/features/contact/contactverzoek/formulier
 import ContactmomentVragenMenu from "@/features/contact/contactmoment/ContactmomentVragenMenu.vue";
 import { useContactmomentStore } from "@/stores/contactmoment";
 import { ensureState } from "@/stores/create-store";
-import { watch } from "vue";
+import { computed, watch } from "vue";
+import { getTelefoonnummerOptions } from "@/features/contact/contactverzoek/formulier/telefoonnummer-selection";
 import { useRoute } from "vue-router";
 import {
   ContactmomentStarter,
@@ -89,6 +91,13 @@ enum NotitieTabs {
   Contactverzoek = "Contactverzoek maken",
 }
 const contactmomentStore = useContactmomentStore();
+
+const telefoonnummerOptions = computed(() =>
+  getTelefoonnummerOptions(
+    contactmomentStore.huidigContactmoment?.telefoonnummerFromUrl,
+    contactmomentStore.klantVoorHuidigeVraag?.telefoonnummers.find(Boolean),
+  ),
+);
 const route = useRoute();
 const userStore = useUserStore();
 
