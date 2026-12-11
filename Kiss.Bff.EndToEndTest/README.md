@@ -1,5 +1,5 @@
 # End to end tests
-These tests are scheduled to run on Github Actions. [An html report](https://klantinteractie-servicesysteem.github.io/KISS-frontend/) is generated on Github Pages.
+These tests are scheduled to run on Github Actions. An html report and the Playwright traces are uploaded as the `playwright-traces` artifact of each run. They are deliberately not published on Github Pages, because traces contain session cookies and headers.
 
 ## Run/debug the tests locally
 1. In Visual Studio, right click the `Kiss.Bff.EndToEndTest` project and select `Manage user secrets`

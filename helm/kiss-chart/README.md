@@ -74,7 +74,7 @@ A helm chart for Klantinteractie Service Systeem.
 | settings.elastic.bulkHttpTimeoutMinutes | int | `10` | The timeout in minutes for bulk indexing operations to Elasticsearch. Adjust this if you have a very large source and you experience timeouts during sync jobs. |
 | settings.elastic.excludedFieldsKennisbank | list | `[]` | Fields that a Kennisbank user is not allowed to search and view. |
 | settings.elastic.password | string | `""` | Password to log in to Elasticsearch |
-| settings.elastic.sslVerify | bool | `false` | Controls whether SSL certificate verification is enabled. Defaults to false because elasticsearch clusters are often internal and use self-signed certificates. |
+| settings.elastic.sslVerify | bool | `false` | Controls whether SSL certificate verification is enabled for the Bff, the sync job and the crawler. Defaults to false because elasticsearch clusters are often internal and use self-signed certificates. Set to true when Elasticsearch has a certificate issued by a trusted CA. |
 | settings.elastic.username | string | `""` | Username to log in to Elasticsearch |
 | settings.email.enableSsl | bool | `true` | Use SSL (true/false) |
 | settings.email.host | string | `""` | Address of the mail server |

@@ -111,7 +111,7 @@ try
     builder.Services.AddHealthChecks();
 
     builder.Services.AddMemoryCache();
-    builder.Services.AddHttpClient<ElasticsearchService>(httpClient => { httpClient.BaseAddress = new Uri(builder.Configuration.GetRequired("ELASTIC_BASE_URL")); httpClient.SetBasicAuthentication(builder.Configuration.GetOrEmpty("ELASTIC_USERNAME"), builder.Configuration.GetOrEmpty("ELASTIC_PASSWORD")); }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator });
+    builder.Services.AddHttpClient<ElasticsearchService>(httpClient => { httpClient.BaseAddress = new Uri(builder.Configuration.GetRequired("ELASTIC_BASE_URL")); httpClient.SetBasicAuthentication(builder.Configuration.GetOrEmpty("ELASTIC_USERNAME"), builder.Configuration.GetOrEmpty("ELASTIC_PASSWORD")); }).ConfigurePrimaryHttpMessageHandler(() => ElasticTlsSettings.CreateHandler(builder.Configuration["ELASTIC_SSL_VERIFY"]));
     builder.Services.AddAfdelingenProxy(builder.Configuration.GetOrEmpty("AFDELINGEN_BASE_URL"), builder.Configuration.GetOrEmpty("AFDELINGEN_TOKEN"), builder.Configuration.GetOrEmpty("AFDELINGEN_OBJECT_TYPE_URL"), builder.Configuration.GetOrEmpty("AFDELINGEN_CLIENT_ID"), builder.Configuration.GetOrEmpty("AFDELINGEN_CLIENT_SECRET"));
     builder.Services.AddGroepenProxy(builder.Configuration.GetOrEmpty("GROEPEN_BASE_URL"), builder.Configuration.GetOrEmpty("GROEPEN_TOKEN"), builder.Configuration.GetOrEmpty("GROEPEN_OBJECT_TYPE_URL"), builder.Configuration.GetOrEmpty("GROEPEN_CLIENT_ID"), builder.Configuration.GetOrEmpty("GROEPEN_CLIENT_SECRET"));
     builder.Services.AddVacsProxy(builder.Configuration.GetOrEmpty("VAC_OBJECTEN_BASE_URL"), builder.Configuration.GetOrEmpty("VAC_OBJECTEN_TOKEN"), builder.Configuration.GetOrEmpty("VAC_OBJECT_TYPE_URL"), builder.Configuration.GetOrEmpty("VAC_OBJECT_TYPE_VERSION"));
@@ -137,6 +137,8 @@ try
     app.UseHttpsRedirection();
 
     app.UseSerilogRequestLogging();
+
+    app.UseKissEncodedPathGuard();
 
     app.UseKissStaticFiles();
     app.UseKissSecurityHeaders();

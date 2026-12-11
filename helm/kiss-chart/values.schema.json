@@ -504,7 +504,7 @@
             },
             "sslVerify": {
               "default": false,
-              "description": "Controls whether SSL certificate verification is enabled. Defaults to false because elasticsearch clusters are often internal and use self-signed certificates.",
+              "description": "Controls whether SSL certificate verification is enabled for the Bff, the sync job and the crawler. Defaults to false because elasticsearch clusters are often internal and use self-signed certificates. Set to true when Elasticsearch has a certificate issued by a trusted CA.",
               "title": "sslVerify",
               "type": "boolean"
             },

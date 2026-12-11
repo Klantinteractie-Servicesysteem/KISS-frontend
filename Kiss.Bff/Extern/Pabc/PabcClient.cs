@@ -64,6 +64,19 @@ namespace Kiss.Bff.Extern.Pabc
 
         private static IReadOnlyList<string> GetFunctionalRoles(ClaimsPrincipal user)
         {
+            // After logging in the role claims have been replaced by KISS roles; the original functional roles
+            // are then in a claim type of their own. Only those may be sent to PABC.
+            var stored = user.Claims
+                .Where(claim => claim.Type == PabcConfig.FunctionalRoleClaimType)
+                .Select(claim => claim.Value)
+                .Distinct()
+                .ToList();
+
+            if (stored.Count > 0)
+            {
+                return stored;
+            }
+
             return user.Identities
                 .SelectMany(id => id.Claims.Where(claim => claim.Type == id.RoleClaimType))
                 .Select(claim => claim.Value)

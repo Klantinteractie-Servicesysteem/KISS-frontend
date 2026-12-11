@@ -30,8 +30,13 @@ namespace Kiss.Elastic.Sync
         {
             var handler = new HttpClientHandler();
             handler.ClientCertificateOptions = ClientCertificateOption.Manual;
-            // skip checking the certificate because we run Elastic internally, with a local certificate
-            handler.ServerCertificateCustomValidationCallback = (a, b, c, d) => true;
+            // certificate validation is off by default (internal Elastic with a self-signed certificate);
+            // set ELASTIC_SSL_VERIFY=true to validate the certificate
+            var skipCertificateValidation = SkipCertificateValidation();
+            if (skipCertificateValidation)
+            {
+                handler.ServerCertificateCustomValidationCallback = (a, b, c, d) => true;
+            }
             _httpClient = new HttpClient(handler);
             _httpClient.BaseAddress = baseUri;
             _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", Helpers.EncodeCredential(username, password));
@@ -41,13 +46,18 @@ namespace Kiss.Elastic.Sync
                 : 10;
             _httpClient.Timeout = TimeSpan.FromMinutes(timeoutMinutes);
             var clientSettings = new ElasticsearchClientSettings(baseUri)
-                .Authentication(new BasicAuthentication(username, password))
-                // skip checking the certificate because we run Elastic internally, with a local certificate
-                .ServerCertificateValidationCallback((a, b, c, d) => true);
+                .Authentication(new BasicAuthentication(username, password));
+            if (skipCertificateValidation)
+            {
+                clientSettings = clientSettings.ServerCertificateValidationCallback((a, b, c, d) => true);
+            }
 
             _elasticsearchClient = new ElasticsearchClient(clientSettings);
             _scrollPageSize = scrollPageSize;
         }
+
+        private static bool SkipCertificateValidation()
+            => !string.Equals(Helpers.GetOptionalEnvironmentVariable("ELASTIC_SSL_VERIFY")?.Trim(), "true", StringComparison.OrdinalIgnoreCase);
 
         public void Dispose() => _httpClient?.Dispose();
 

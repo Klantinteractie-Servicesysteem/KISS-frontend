@@ -9,8 +9,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: playwright-tests-group
@@ -364,7 +362,7 @@ jobs:
             echo "" >> $GITHUB_STEP_SUMMARY
           fi
           
-          echo "📊 [View Playwright Traces](https://klantinteractie-servicesysteem.github.io/KISS-frontend/)" >> $GITHUB_STEP_SUMMARY
+          echo "📊 Playwright traces: download the \`playwright-traces\` artifact from [this run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) (repository access required)." >> $GITHUB_STEP_SUMMARY
 
       - name: Fail job if tests failed
         if: |
@@ -390,11 +388,16 @@ jobs:
           echo "Failed on first run: ${{ steps.first-run.outputs.failed_count }}"
           echo "Passed on retry: ${{ steps.retry-run.outputs.retry_passed }}"
 
+      # Traces and the report contain network logs, cookies and headers of the test session.
+      # They must NOT be published on GitHub Pages (public): keep them as a workflow artifact,
+      # which is only available to people with access to this repository.
       - name: Upload Playwright Report
         if: always()
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
+          name: playwright-traces
           path: "./Kiss.Bff.EndToEndTest/bin/Debug/net10.0/playwright-traces"
+          retention-days: 14
       
       - name: Upload Screenshots
         if: always()
@@ -403,15 +406,3 @@ jobs:
           name: playwright-screenshots
           path: Kiss.Bff.EndToEndTest/bin/Debug/net10.0/screenshots/
           retention-days: 30
-
-  deploy:
-    if: ${{ always() && needs.test.result != 'cancelled' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
-    needs: test
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4

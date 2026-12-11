@@ -52,4 +52,25 @@ namespace Kiss.Bff.Extern.ZaakGerichtWerken.Zaaksysteem
         [JsonExtensionData]
         public Dictionary<string, JsonElement>? AdditionalProperties { get; set; }
     }
+
+    /// <summary>Status from the zaken API; we only need the case it belongs to.</summary>
+    internal class StatusResource
+    {
+        [JsonPropertyName("zaak")]
+        public string? Zaak { get; set; }
+    }
+
+    /// <summary>Link between a case and an informatieobject (document).</summary>
+    internal class ZaakInformatieObjectResource
+    {
+        [JsonPropertyName("zaak")]
+        public string? Zaak { get; set; }
+    }
+
+    /// <summary>Document from the documenten API; we only need its own URL.</summary>
+    internal class InformatieObjectResource
+    {
+        [JsonPropertyName("url")]
+        public string? Url { get; set; }
+    }
 }
