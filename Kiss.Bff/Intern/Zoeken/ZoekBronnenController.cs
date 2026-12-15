@@ -29,51 +29,24 @@ namespace Kiss.Bff.Intern.Zoeken
 
         [HttpPut]
         [RequirePermission(RequirePermissionTo.zoekinstellingenbeheer)]
-        public async Task<IActionResult> Put(ZoekBronWeightModel[] model, CancellationToken token)
+        public async Task<IActionResult> Put([UniqueSources] ZoekBronWeightModel[] model, CancellationToken token)
         {
             var knownIndices = (await elasticsearchService.GetSources(token)).Select(s => s.Index).ToHashSet(StringComparer.Ordinal);
 
+            // the available sources can change in Elasticsearch after the page was loaded
             if (model.Any(m => m.Index == null || !knownIndices.Contains(m.Index)))
             {
-                return BadRequest("Onbekende bron.");
-            }
-            if (model.GroupBy(m => m.Index).Any(g => g.Count() > 1))
-            {
-                return BadRequest("Een bron mag maar één keer voorkomen.");
+                return Conflict("Onbekende bron.");
             }
             if (model.Any(m => !SearchSourceWeight.IsValid(m.Weight)))
             {
                 return BadRequest($"Het gewicht moet tussen {SearchSourceWeight.Min} en {SearchSourceWeight.Max} liggen.");
             }
 
-            // the request holds the complete set: sources at the default weight and sources that are no longer known are removed
-            var desired = model
-                .Where(m => m.Weight != SearchSourceWeight.Default)
-                .ToDictionary(m => m.Index, m => m.Weight, StringComparer.Ordinal);
-
-            var existing = await context.ZoekBronInstellingen.ToListAsync(token);
+            // the request holds the complete set, so it replaces everything that is stored
             var now = DateTimeOffset.UtcNow;
-
-            foreach (var entity in existing)
-            {
-                if (desired.Remove(entity.Index, out var weight))
-                {
-                    if (entity.Weight != weight)
-                    {
-                        entity.Weight = weight;
-                        entity.DateUpdated = now;
-                    }
-                }
-                else
-                {
-                    context.ZoekBronInstellingen.Remove(entity);
-                }
-            }
-
-            foreach (var (index, weight) in desired)
-            {
-                context.ZoekBronInstellingen.Add(new ZoekBronInstelling { Index = index, Weight = weight, DateUpdated = now });
-            }
+            context.ZoekBronInstellingen.RemoveRange(await context.ZoekBronInstellingen.ToListAsync(token));
+            context.ZoekBronInstellingen.AddRange(model.Select(m => new ZoekBronInstelling { Index = m.Index, Weight = m.Weight, DateUpdated = now }));
 
             await context.SaveChangesAsync(token);
             return NoContent();

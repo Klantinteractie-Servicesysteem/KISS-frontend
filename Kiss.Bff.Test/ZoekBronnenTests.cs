@@ -78,14 +78,16 @@ namespace Kiss.Bff.Test
         }
 
         [TestMethod]
-        public async Task Put_RemovesSourcesAtDefaultWeight()
+        public async Task Put_StoresSourcesAtDefaultWeight()
         {
             await Seed(("search-vac", 2), ("search-kennisbank", 3));
 
             var result = await Put([new("search-vac", SearchSourceWeight.Default), new("search-kennisbank", 3)]);
 
             Assert.IsInstanceOfType(result, typeof(NoContentResult));
-            CollectionAssert.AreEquivalent(new Dictionary<string, double> { ["search-kennisbank"] = 3 }, await Stored());
+            CollectionAssert.AreEquivalent(
+                new Dictionary<string, double> { ["search-vac"] = SearchSourceWeight.Default, ["search-kennisbank"] = 3 },
+                await Stored());
         }
 
         [TestMethod]
@@ -100,14 +102,32 @@ namespace Kiss.Bff.Test
         }
 
         [TestMethod]
-        public async Task Put_WithInvalidRequest_ReturnsBadRequestAndKeepsStoredWeights()
+        public async Task Put_WithUnknownSource_ReturnsConflictAndKeepsStoredWeights()
+        {
+            await Seed(("search-vac", 2));
+
+            var result = await Put([new("search-unknown", 2)]);
+
+            Assert.IsInstanceOfType(result, typeof(ConflictObjectResult));
+            CollectionAssert.AreEquivalent(new Dictionary<string, double> { ["search-vac"] = 2 }, await Stored());
+        }
+
+        [TestMethod]
+        public void UniqueSources_RejectsDuplicateIndices()
+        {
+            var attribute = new UniqueSourcesAttribute();
+
+            Assert.IsFalse(attribute.IsValid(new[] { new ZoekBronWeightModel("search-vac", 2), new ZoekBronWeightModel("search-vac", 3) }));
+            Assert.IsTrue(attribute.IsValid(new[] { new ZoekBronWeightModel("search-vac", 2), new ZoekBronWeightModel("search-kennisbank", 2) }));
+        }
+
+        [TestMethod]
+        public async Task Put_WithWeightOutOfRange_ReturnsBadRequestAndKeepsStoredWeights()
         {
             await Seed(("search-vac", 2));
 
             var invalidRequests = new[]
             {
-                new[] { new ZoekBronWeightModel("search-unknown", 2) },
-                new[] { new ZoekBronWeightModel("search-kennisbank", 2), new ZoekBronWeightModel("search-kennisbank", 3) },
                 new[] { new ZoekBronWeightModel("search-kennisbank", SearchSourceWeight.Max + 1) },
                 new[] { new ZoekBronWeightModel("search-kennisbank", SearchSourceWeight.Min / 2) },
             };
