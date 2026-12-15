@@ -110,9 +110,22 @@ namespace Kiss.Bff.Test
             var handler = new CapturingHandler();
             var client = new PabcClient(new HttpClient(handler) { BaseAddress = new Uri("https://pabc.example/") }, Mock.Of<ILogger<PabcClient>>());
 
-            await client.GetApplicationRolesPerEntityTypeAsync(new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Role, "KCC-team-A")], "test")));
+            await client.GetKissApplicationRolesAsync(new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Role, "KCC-team-A")], "test")));
 
             StringAssert.Contains(handler.Body, "KCC-team-A");
+        }
+
+        [TestMethod]
+        public async Task PabcClient_AfterLogin_WithoutStoredFunctionalRoles_DeniesAndDoesNotSendTheKissRoles()
+        {
+            var handler = new CapturingHandler();
+            var client = new PabcClient(new HttpClient(handler) { BaseAddress = new Uri("https://pabc.example/") }, Mock.Of<ILogger<PabcClient>>());
+
+            // e.g. a cookie from before the claim existed: only KISS roles
+            var result = await client.GetApplicationRolesPerEntityTypeAsync(new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Role, "Klantcontactmedewerker")], "test")));
+
+            Assert.IsNull(result);
+            Assert.IsNull(handler.Body, "PABC must not be called with KISS roles");
         }
 
         // ---------- item 10: Objects proxies ----------
