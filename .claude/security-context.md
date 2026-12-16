@@ -61,9 +61,11 @@ Roles: Klantcontactmedewerker (KCM), Redacteur, Beheerder, Kennisbank. Role name
 | Beheerder | Manage skills, gespreksresultaten, kanalen, contactformulieren | Permissions |
 | Kennisbank | Search knowledge sources only, with some fields excluded | `KcmOrKennisbank`, Elastic field exclusions |
 
+- **Only KCM is meant to see customer data.** Redacteur, Beheerder and Kennisbank are functional roles: a user with only one of these roles must not reach klantcontacten, contactverzoeken, interne taken, klanten, zaken or other register data beyond what the table above lists. Beheerder manages KISS's own configuration; it is not a system administrator.
+
 ## Data scoping
 
-- **Access to registers is application-level by design** (`docs/decision-record/autorisatie.md`): the BFF calls OpenKlant, Objects API, etc. with its own credentials, and does not filter per user, afdeling or groep. Any KCM can see all klantcontacten, contactverzoeken and klanten. This is not a finding by itself.
+- **Access to registers is application-level by design** (`docs/decision-record/autorisatie.md`): the BFF calls OpenKlant, Objects API, etc. with its own credentials, and does not filter per user, afdeling or groep. Any KCM can see all klantcontacten, contactverzoeken and klanten. This is not a finding by itself. It applies to KCM only, not to roles without KCM.
 - **Zaaktype filtering via PABC:** when `ZAAKSYSTEEM_USE_PABC` is on, users only see zaken of zaaktypes PABC allows them. The filter is implemented in `Extern/ZaakGerichtWerken/Zaaksysteem/ZaaksysteemController.cs`. Any new endpoint or proxy route that returns zaak data must apply it too.
 - Read status of berichten is per user (`User.GetId()`).
 
