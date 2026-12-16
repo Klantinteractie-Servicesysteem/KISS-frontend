@@ -281,7 +281,54 @@
             @input="setActive"
           />
         </label>
-        <label class="utrecht-form-label">
+        <fieldset v-if="telefoonnummerOptions" class="utrecht-form-fieldset">
+          <legend class="utrecht-form-label">Telefoonnummer 1</legend>
+          <p>
+            De beller belt met een ander nummer dan in de persoonsgegevens
+            bekend is. Welk nummer wil je registreren bij het contactverzoek?
+          </p>
+          <label>
+            <input
+              type="radio"
+              name="Telefoonnummer 1 keuze"
+              class="utrecht-radio-button utrecht-radio-button--html-input"
+              :checked="telefoonnummerSelection === 'beller'"
+              @change="kiesTelefoonnummer(telefoonnummerOptions.beller)"
+            />
+            {{ telefoonnummerOptions.beller }} (nummer van de beller)
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="Telefoonnummer 1 keuze"
+              class="utrecht-radio-button utrecht-radio-button--html-input"
+              :checked="telefoonnummerSelection === 'klant'"
+              @change="kiesTelefoonnummer(telefoonnummerOptions.klant)"
+            />
+            {{ telefoonnummerOptions.klant }} (uit persoonsgegevens)
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="Telefoonnummer 1 keuze"
+              class="utrecht-radio-button utrecht-radio-button--html-input"
+              :checked="telefoonnummerSelection === 'anders'"
+              @change="kiesAnders"
+            />
+            Anders
+          </label>
+          <input
+            v-if="telefoonnummerSelection === 'anders'"
+            ref="telEl"
+            v-model="form.telefoonnummer1"
+            v-validity-handler="validateTelefoonInput"
+            name="Telefoonnummer 1"
+            aria-label="Telefoonnummer 1 (anders)"
+            class="utrecht-textbox utrecht-textbox--html-input"
+            @input="setActive"
+          />
+        </fieldset>
+        <label v-else class="utrecht-form-label">
           <span>Telefoonnummer 1</span>
           <input
             ref="telEl"
@@ -371,8 +418,16 @@ import { fetchGroepen, type Groep } from "./components/groepen";
 import { TELEFOON_PATTERN, EMAIL_PATTERN } from "@/helpers/validation";
 import { TypeOrganisatorischeEenheid } from "../../components/types";
 import { fetchLoggedIn, useLoader } from "@/services";
+import {
+  getTelefoonnummerSelection,
+  type TelefoonnummerOptions,
+} from "./telefoonnummer-selection";
 
-const props = defineProps<{ modelValue: ContactmomentContactVerzoek }>();
+const props = defineProps<{
+  modelValue: ContactmomentContactVerzoek;
+  // Only set when there are two telefoonnummer options (URL, persoonsgegevens)
+  telefoonnummerOptions?: TelefoonnummerOptions;
+}>();
 const model = useModel(props, "modelValue");
 
 const toelichtingId = useId();
@@ -426,6 +481,35 @@ watch(
 );
 
 const setActive = () => (form.value.isActive = true);
+
+// "anders" stays selected while typing, even if the number (temporarily) equals one of the options
+const andersActief = ref(false);
+watch(
+  () => props.modelValue,
+  () => (andersActief.value = false),
+);
+
+const telefoonnummerSelection = computed(() =>
+  props.telefoonnummerOptions
+    ? getTelefoonnummerSelection(
+        form.value.telefoonnummer1,
+        props.telefoonnummerOptions,
+        andersActief.value,
+      )
+    : undefined,
+);
+
+const kiesTelefoonnummer = (nummer: string) => {
+  andersActief.value = false;
+  form.value.telefoonnummer1 = nummer;
+  setActive();
+};
+
+// the current number is kept, so it can be adjusted in the input field
+const kiesAnders = () => {
+  andersActief.value = true;
+  setActive();
+};
 
 // i.v.m. voorinvullen medewerker/typeActor is activeren vh formulier losgekoppeld van model
 // afdeling en groep volgen zelfde patroon maar worden (vooralsnog) niet vooringevuld

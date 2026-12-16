@@ -40,17 +40,21 @@ import SimpleSpinner from "@/components/SimpleSpinner.vue";
 import SearchResultsCaption from "@/components/SearchResultsCaption.vue";
 import { Button as UtrechtButton } from "@utrecht/component-library-vue";
 import ContactverzoekenOverzicht from "./ContactverzoekenOverzicht.vue";
+import { useContactmomentStore } from "@/stores/contactmoment";
 import { ensureState } from "@/stores/create-store";
 import { search } from "./service";
 import type { ContactverzoekOverzichtItem } from "./types";
 import ApplicationMessage from "@/components/ApplicationMessage.vue";
 import { useSystemen } from "@/services/environment/fetch-systemen";
 
+const contactmomentStore = useContactmomentStore();
+
 const store = ensureState({
   stateId: "contactverzoeken-zoeker",
   stateFactory() {
     return {
-      searchQuery: "",
+      searchQuery:
+        contactmomentStore.huidigContactmoment?.telefoonnummerFromUrl ?? "",
       zoekerResults: {
         loading: false,
         success: false,

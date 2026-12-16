@@ -29,8 +29,8 @@ export default {
 <script setup lang="ts">
 import { Button as UtrechtButton } from "@utrecht/component-library-vue";
 import { useContactmomentStore } from "@/stores/contactmoment";
-import { useRouter } from "vue-router";
-import { nextTick, useAttrs } from "vue";
+import { useAttrs } from "vue";
+import { useStartContactmoment } from "./use-start-contactmoment";
 import { useConfirmDialog } from "@vueuse/core";
 import SimpleSpinner from "@/components/SimpleSpinner.vue";
 import PromptModal from "@/components/PromptModal.vue";
@@ -38,25 +38,13 @@ import PromptModal from "@/components/PromptModal.vue";
 const beforeStopDialog = useConfirmDialog();
 
 const attrs = useAttrs();
-const router = useRouter();
-
 const contactmomentStore = useContactmomentStore();
+
+const startContactmoment = useStartContactmoment();
 
 const onStartContactMoment = async () => {
   if (attrs.disabled) return;
-
-  if (contactmomentStore.huidigContactmoment) {
-    contactmomentStore.huidigContactmoment.route =
-      router.currentRoute.value.fullPath;
-  }
-
-  await contactmomentStore.start();
-
-  router.push("/personen");
-
-  nextTick(() => {
-    document.getElementById("cm-notitieblok")?.focus();
-  });
+  await startContactmoment();
 };
 </script>
 
