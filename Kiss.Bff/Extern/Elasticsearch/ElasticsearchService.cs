@@ -13,7 +13,8 @@ namespace Kiss.Bff.Extern.Elasticsearch
         IsKennisbank isKennisbank,
         IsKcm isKcm,
         ClaimsPrincipal user,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        ISearchPrecisionProvider precisionProvider)
     {
         private const string SmoelenboekIndex = "search-smoelenboek";
         private const string MetadataCacheKey = "elasticsearch_metadata";
@@ -78,9 +79,13 @@ namespace Kiss.Bff.Extern.Elasticsearch
         {
             var metadata = await GetMetadata(cancellationToken);
 
+            var precision = await precisionProvider.GetPrecision(cancellationToken);
+            var settings = SearchPrecision.For(precision);
+
             var excludes = GetExcludedFieldsForUser();
             var fields = metadata.Fields
                 .Where(f => !excludes.Any(ex => f.StartsWith(ex, StringComparison.OrdinalIgnoreCase)))
+                .Where(f => settings.IsFieldAllowed(f[..f.LastIndexOf('^')]))
                 .ToArray();
             // Constrain to known indices: filter.Index comes from the browser and is
             // concatenated into the ES URL, so without this an authenticated user could
@@ -89,7 +94,7 @@ namespace Kiss.Bff.Extern.Elasticsearch
             IReadOnlyCollection<string> indices = request.Filters is { Count: > 0 } filters
                 ? filters.Select(f => f.Index).Where(knownIndices.Contains).Distinct().OrderBy(x => x).ToArray()
                 : knownIndices;
-            var query = QueryBuilder.BuildGlobalSearchQuery(request, fields, excludes);
+            var query = QueryBuilder.BuildGlobalSearchQuery(request, fields, excludes, precision);
             var response = await PostSearch<ElasticResponse>(indices, query, cancellationToken);
             NormalizeLegacyBodyField(response);
             return response;

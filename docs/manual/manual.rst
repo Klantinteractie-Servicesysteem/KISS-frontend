@@ -11,6 +11,7 @@ Als Beheerder van KISS kan je de volgende zaken beheren:
 - Gespreksresultaten
 - Formulier contactverzoeken (voor groepen en afdelingen)
 - Kanalen
+- Zoekinstellingen (zoekprecisie)
 
 Per onderwerp leggen wij uit wat de mogelijkheden zijn en hoe je de werkzaamheden uitvoert. Om deze taken te kunnen uitvoeren moet je de rol `Redacteur` of `Beheerder` hebben (zie ook Configuratie).
 
@@ -27,5 +28,6 @@ Per onderwerp leggen wij uit wat de mogelijkheden zijn en hoe je de werkzaamhede
    kanalen.md
    vacs.md
    zoeken-in-bronnen.md
+   zoekinstellingen.md
    managementinformatie.md
    registers.md

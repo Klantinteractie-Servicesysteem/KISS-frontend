@@ -43,6 +43,11 @@
       to="/Beheer/vacs"
       >VACs</router-link
     >
+    <router-link
+      v-if="userStore.requirePermission('zoekinstellingenbeheer')"
+      to="/Beheer/zoekinstellingen"
+      >Zoekinstellingen</router-link
+    >
   </nav>
 
   <main>

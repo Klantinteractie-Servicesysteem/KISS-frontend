@@ -23,13 +23,9 @@ import {
 //import ContactverzoekenDetailView from "@/views/ContactverzoekenDetailView.vue";
 
 const NieuwsEnWerkinstructiesBeheer = () =>
-  import(
-    "@/views/Beheer/nieuws-en-werkinstructies/NieuwsEnWerkinstructiesBeheer.vue"
-  );
+  import("@/views/Beheer/nieuws-en-werkinstructies/NieuwsEnWerkinstructiesBeheer.vue");
 const NieuwsEnWerkinstructieBeheer = () =>
-  import(
-    "@/views/Beheer/nieuws-en-werkinstructies/NieuwsEnWerkinstructieBeheer.vue"
-  );
+  import("@/views/Beheer/nieuws-en-werkinstructies/NieuwsEnWerkinstructieBeheer.vue");
 const SkillsBeheer = () => import("@/views/Beheer/skills/SkillsBeheer.vue");
 const SkillBeheer = () => import("@/views/Beheer/skills/SkillBeheer.vue");
 const LinksBeheer = () => import("@/views/Beheer/Links/LinksBeheer.vue");
@@ -40,18 +36,16 @@ const GespreksresultatenBeheer = () =>
   import("@/views/Beheer/gespreksresultaten/GespreksresultatenBeheer.vue");
 const BeheerLayout = () => import("@/views/Beheer/BeheerLayout.vue");
 const ContactverzoekFormulierBeheer = () =>
-  import(
-    "@/views/Beheer/contactverzoek-formulieren/ContactverzoekFormulierBeheer.vue"
-  );
+  import("@/views/Beheer/contactverzoek-formulieren/ContactverzoekFormulierBeheer.vue");
 const ContactverzoekFormulierenBeheer = () =>
-  import(
-    "@/views/Beheer/contactverzoek-formulieren/ContactverzoekFormulierenBeheer.vue"
-  );
+  import("@/views/Beheer/contactverzoek-formulieren/ContactverzoekFormulierenBeheer.vue");
 
 const KanaalBeheer = () => import("@/views/Beheer/Kanalen/KanaalBeheer.vue");
 const KanalenBeheer = () => import("@/views/Beheer/Kanalen/KanalenBeheer.vue");
 const VacBeheer = () => import("@/views/Beheer/vacs/VacBeheer.vue");
 const VacsBeheer = () => import("@/views/Beheer/vacs/VacsBeheer.vue");
+const ZoekinstellingenBeheer = () =>
+  import("@/views/Beheer/zoeken/ZoekinstellingenBeheer.vue");
 
 const guardContactMoment: NavigationGuard = (to, from, next) => {
   const contactmoment = useContactmomentStore();
@@ -120,6 +114,7 @@ export const routenames = {
   KanalenBeheer: "KanalenBeheer",
   KanaalBeheer: "KanaalBeheer",
   VacsBeheer: "VacsBeheer",
+  ZoekinstellingenBeheer: "ZoekinstellingenBeheer",
   VacBeheer: "VacBeheer",
 };
 
@@ -360,6 +355,13 @@ const router = createRouter({
           beforeEnter: guardRequirePermission("vacsbeheer"),
           component: VacBeheer,
           props: true,
+          meta: {},
+        },
+        {
+          path: "zoekinstellingen",
+          name: routenames.ZoekinstellingenBeheer,
+          beforeEnter: guardRequirePermission("zoekinstellingenbeheer"),
+          component: ZoekinstellingenBeheer,
           meta: {},
         },
       ],

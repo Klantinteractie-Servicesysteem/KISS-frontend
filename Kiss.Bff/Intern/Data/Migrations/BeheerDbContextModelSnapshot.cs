@@ -17,7 +17,7 @@ namespace Kiss.Bff.NieuwsEnWerkinstructies.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.11")
+                .HasAnnotation("ProductVersion", "10.0.14")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -242,6 +242,25 @@ namespace Kiss.Bff.NieuwsEnWerkinstructies.Migrations
                         .IsUnique();
 
                     b.ToTable("Kanalen");
+                });
+
+            modelBuilder.Entity("Kiss.Bff.Intern.Zoeken.ZoekInstelling", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("DateUpdated")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Precision")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ZoekInstellingen", t =>
+                        {
+                            t.HasCheckConstraint("CK_ZoekInstellingen_Singleton", "\"Id\" = 1");
+                        });
                 });
 
             modelBuilder.Entity("Kiss.Bff.NieuwsEnWerkinstructies.Data.Entities.Bericht", b =>
