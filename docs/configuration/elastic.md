@@ -29,4 +29,4 @@ De sync tool schrijft elke bron naar een eigen Elasticsearch-index (patroon: `se
 
 KISS doorzoekt alle indices die overeenkomen met het patroon `search-*`. De zoekresultaten worden bepaald door de veldweging in de Elasticsearch-query. Via Kibana kunt u de index-instellingen en geïndexeerde documenten bekijken. De veldgewichten zelf liggen vast in de broncode en zijn niet via Kibana aan te passen.
 
-De zoekprecisie (hoe strikt er wordt gezocht) kan door functioneel beheerders worden ingesteld in KISS zelf. Zie de [handleiding Zoekinstellingen](../manual/zoekinstellingen.md).
+De zoekprecisie (hoe strikt er wordt gezocht) en het gewicht per bron kunnen door functioneel beheerders worden ingesteld in KISS zelf. Zie de [handleiding Zoekinstellingen](../manual/zoekinstellingen.md).
