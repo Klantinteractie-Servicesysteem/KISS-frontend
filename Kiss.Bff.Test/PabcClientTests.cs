@@ -43,7 +43,7 @@ namespace Kiss.Bff.Test
 
             var httpClient = CreateMockHttpClient(HttpStatusCode.OK, JsonSerializer.Serialize(pabcResponse));
             var client = new PabcClient(httpClient, _loggerMock.Object);
-            var user = CreateLoggedInUser("Medewerker");
+            var user = CreateUser("Medewerker");
 
             // Act
             var result = await client.GetApplicationRolesPerEntityTypeAsync(user);
@@ -77,7 +77,7 @@ namespace Kiss.Bff.Test
             // Arrange
             var httpClient = CreateMockHttpClient(HttpStatusCode.InternalServerError, "");
             var client = new PabcClient(httpClient, _loggerMock.Object);
-            var user = CreateLoggedInUser("Medewerker");
+            var user = CreateUser("Medewerker");
 
             // Act
             var result = await client.GetApplicationRolesPerEntityTypeAsync(user);
@@ -149,17 +149,6 @@ namespace Kiss.Bff.Test
 
             // Assert
             Assert.AreEqual(0, result.Count);
-        }
-
-        // A user as they look after logging in: the functional roles are in their own claim type.
-        private static ClaimsPrincipal CreateLoggedInUser(params string[] functionalRoles)
-        {
-            var identity = new ClaimsIdentity("test");
-            foreach (var role in functionalRoles)
-            {
-                identity.AddClaim(new Claim(PabcConfig.FunctionalRoleClaimType, role));
-            }
-            return new ClaimsPrincipal(identity);
         }
 
         private static ClaimsPrincipal CreateUser(params string[] roles)

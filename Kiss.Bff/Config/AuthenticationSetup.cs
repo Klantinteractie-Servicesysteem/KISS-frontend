@@ -395,7 +395,18 @@ namespace Microsoft.Extensions.DependencyInjection
 
             var identity = (ClaimsIdentity)context.Principal.Identity!;
 
-            PabcRoleClaims.Apply(identity, kissRoles, new[] { redacteurRole, beheerderRole, klantcontactmedewerkerRole, kennisBankRole });
+            foreach (var roleClaim in identity.Claims.Where(c => c.Type == identity.RoleClaimType).ToList())
+            {
+                identity.RemoveClaim(roleClaim);
+            }
+
+            foreach (var role in new[] { redacteurRole, beheerderRole, klantcontactmedewerkerRole, kennisBankRole })
+            {
+                if (kissRoles.Contains(role))
+                {
+                    identity.AddClaim(new Claim(identity.RoleClaimType, role));
+                }
+            }
         }
 
         private static Task HandleLoggedOut<TOptions>(RedirectContext<TOptions> ctx)

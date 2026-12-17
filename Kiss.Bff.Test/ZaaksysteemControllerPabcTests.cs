@@ -109,7 +109,7 @@ namespace Kiss.Bff.Test
 
             var http = new DefaultHttpContext
             {
-                User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(PabcConfig.FunctionalRoleClaimType, "KCM")], "test"))
+                User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Role, "KCM")], "test"))
             };
             http.Request.QueryString = new QueryString(query);
             controller.ControllerContext = new ControllerContext { HttpContext = http };
