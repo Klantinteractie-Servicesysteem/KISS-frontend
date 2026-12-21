@@ -58,6 +58,9 @@ namespace Kiss.Bff.Extern.ZaakGerichtWerken.Zaaksysteem
     {
         [JsonPropertyName("zaak")]
         public string? Zaak { get; set; }
+
+        [JsonPropertyName("informatieobject")]
+        public string? InformatieObject { get; set; }
     }
 
     /// <summary>Link between a case and an informatieobject (document).</summary>
@@ -65,12 +68,8 @@ namespace Kiss.Bff.Extern.ZaakGerichtWerken.Zaaksysteem
     {
         [JsonPropertyName("zaak")]
         public string? Zaak { get; set; }
-    }
 
-    /// <summary>Document from the documenten API; we only need its own URL.</summary>
-    internal class InformatieObjectResource
-    {
-        [JsonPropertyName("url")]
-        public string? Url { get; set; }
+        [JsonPropertyName("informatieobject")]
+        public string? InformatieObject { get; set; }
     }
 }

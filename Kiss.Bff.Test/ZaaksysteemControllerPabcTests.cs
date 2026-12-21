@@ -60,7 +60,7 @@ namespace Kiss.Bff.Test
             return h;
         }
 
-        private static PabcClient CreatePabcClient()
+        private static PabcClient CreatePabcClient(FakeHandler? handler = null)
         {
             var body = JsonSerializer.Serialize(new
             {
@@ -73,13 +73,13 @@ namespace Kiss.Bff.Test
                     }
                 }
             });
-            var handler = new FakeHandler();
+            handler ??= new FakeHandler();
             // PABC is called with POST; the fake handler matches on URL
             handler.Responses["https://pabc.example/api/v1/application-roles-per-entity-type"] = body;
             return new PabcClient(new HttpClient(handler) { BaseAddress = new Uri("https://pabc.example/") }, Mock.Of<ILogger<PabcClient>>());
         }
 
-        private static ZaaksysteemController CreateController(FakeHandler zaaksysteem, bool pabcConfigured, string query = "")
+        private static ZaaksysteemController CreateController(FakeHandler zaaksysteem, bool pabcConfigured, string query = "", FakeHandler? pabcHandler = null)
         {
             var registry = new RegistryConfig
             {
@@ -105,7 +105,7 @@ namespace Kiss.Bff.Test
             factory.Setup(f => f.CreateClient("default")).Returns(() => new HttpClient(zaaksysteem, disposeHandler: false));
 
             var client = new ZaaksysteemClient(factory.Object, Mock.Of<ILogger<ZaaksysteemClient>>());
-            var controller = new ZaaksysteemController(registry, Mock.Of<ILogger<ZaaksysteemController>>(), client, pabcConfigured ? CreatePabcClient() : null);
+            var controller = new ZaaksysteemController(registry, Mock.Of<ILogger<ZaaksysteemController>>(), client, pabcConfigured ? CreatePabcClient(pabcHandler) : null);
 
             var http = new DefaultHttpContext
             {
@@ -115,6 +115,10 @@ namespace Kiss.Bff.Test
             controller.ControllerContext = new ControllerContext { HttpContext = http };
             return controller;
         }
+
+        // what model binding does for [FromQuery(Name = ...)] parameters
+        private static Microsoft.Extensions.Primitives.StringValues Q(ZaaksysteemController c, string name)
+            => c.Request.Query.TryGetValue(name, out var v) ? v : default;
 
         private static void AssertForbidden(IActionResult result) => AssertStatus(result, 403);
 
@@ -131,14 +135,14 @@ namespace Kiss.Bff.Test
         public async Task Rollen_HiddenZaak_IsForbidden()
         {
             var c = CreateController(CreateZaaksysteem(), pabcConfigured: true, $"?zaak={Uri.EscapeDataString(ZaakUrl(HiddenZaak))}");
-            AssertForbidden(await c.GetRollen("sys", default));
+            AssertForbidden(await c.GetRollen(Q(c, "zaak"), Q(c, "page"), "sys", default));
         }
 
         [TestMethod]
         public async Task Rollen_AllowedZaak_IsProxiedWithCanonicalQuery()
         {
             var c = CreateController(CreateZaaksysteem(), pabcConfigured: true, $"?zaak={Uri.EscapeDataString(ZaakUrl(AllowedZaak))}&page=2");
-            var result = await c.GetRollen("sys", default);
+            var result = await c.GetRollen(Q(c, "zaak"), Q(c, "page"), "sys", default);
 
             var proxy = result as ProxyResult;
             Assert.IsNotNull(proxy);
@@ -151,7 +155,7 @@ namespace Kiss.Bff.Test
         {
             // the PoC from the advisory: which cases does a citizen have, regardless of zaaktype
             var c = CreateController(CreateZaaksysteem(), pabcConfigured: true, "?betrokkeneIdentificatie__natuurlijkPersoon__inpBsn=999990408");
-            AssertStatus(await c.GetRollen("sys", default), 400);
+            AssertStatus(await c.GetRollen(Q(c, "zaak"), Q(c, "page"), "sys", default), 400);
         }
 
         [TestMethod]
@@ -159,7 +163,7 @@ namespace Kiss.Bff.Test
         {
             var c = CreateController(CreateZaaksysteem(), pabcConfigured: true,
                 $"?zaak={Uri.EscapeDataString(ZaakUrl(AllowedZaak))}&betrokkeneIdentificatie__natuurlijkPersoon__inpBsn=999990408");
-            AssertStatus(await c.GetRollen("sys", default), 400);
+            AssertStatus(await c.GetRollen(Q(c, "zaak"), Q(c, "page"), "sys", default), 400);
         }
 
         [TestMethod]
@@ -171,21 +175,21 @@ namespace Kiss.Bff.Test
         public async Task Rollen_InvalidZaakUrl_IsRejected(string zaakUrl)
         {
             var c = CreateController(CreateZaaksysteem(), pabcConfigured: true, $"?zaak={Uri.EscapeDataString(zaakUrl)}");
-            AssertStatus(await c.GetRollen("sys", default), 400);
+            AssertStatus(await c.GetRollen(Q(c, "zaak"), Q(c, "page"), "sys", default), 400);
         }
 
         [TestMethod]
         public async Task Zaakinformatieobjecten_HiddenZaak_IsForbidden()
         {
             var c = CreateController(CreateZaaksysteem(), pabcConfigured: true, $"?zaak={Uri.EscapeDataString(ZaakUrl(HiddenZaak))}");
-            AssertForbidden(await c.GetZaakInformatieObjecten("sys", default));
+            AssertForbidden(await c.GetZaakInformatieObjecten(Q(c, "zaak"), Q(c, "page"), "sys", default));
         }
 
         [TestMethod]
         public async Task Rollen_PabcNotConfigured_StillRequiresValidZaak()
         {
             var c = CreateController(CreateZaaksysteem(), pabcConfigured: false, "?betrokkeneIdentificatie__natuurlijkPersoon__inpBsn=999990408");
-            AssertStatus(await c.GetRollen("sys", default), 400);
+            AssertStatus(await c.GetRollen(Q(c, "zaak"), Q(c, "page"), "sys", default), 400);
         }
 
         [TestMethod]
@@ -193,7 +197,7 @@ namespace Kiss.Bff.Test
         {
             var zaaksysteem = CreateZaaksysteem();
             var c = CreateController(zaaksysteem, pabcConfigured: false, $"?zaak={Uri.EscapeDataString(ZaakUrl(HiddenZaak))}");
-            Assert.IsInstanceOfType<ProxyResult>(await c.GetRollen("sys", default));
+            Assert.IsInstanceOfType<ProxyResult>(await c.GetRollen(Q(c, "zaak"), Q(c, "page"), "sys", default));
             Assert.AreEqual(0, zaaksysteem.Requests.Count);
         }
 
@@ -215,44 +219,75 @@ namespace Kiss.Bff.Test
             Assert.IsInstanceOfType<ProxyResult>(await CreateController(z, true).GetStatus(Status, "sys", default));
         }
 
-        // ---------- documenten ----------
+        // ---------- statustype (not bound to a zaak) ----------
 
-        private static FakeHandler CreateDocument(params Guid[] zaken)
+        [TestMethod]
+        public async Task Statustype_IsProxiedWithoutAnyPabcOrZaaksysteemCalls()
+        {
+            var zaaksysteem = CreateZaaksysteem();
+            var pabc = new FakeHandler();
+            var c = CreateController(zaaksysteem, pabcConfigured: true, pabcHandler: pabc);
+
+            var result = await c.GetStatustype(Guid.NewGuid(), "sys", default);
+
+            Assert.IsInstanceOfType<ProxyResult>(result);
+            Assert.AreEqual(0, pabc.Requests.Count, "no PABC call expected");
+            Assert.AreEqual(0, zaaksysteem.Requests.Count, "no zaaksysteem lookup expected");
+        }
+
+        // ---------- documenten (requested in the context of a zaak) ----------
+
+        /// <summary>The zaaksysteem links the document to the given zaken.</summary>
+        private static FakeHandler CreateDocument(params Guid[] linkedZaken)
         {
             var z = CreateZaaksysteem();
-            var docUrl = $"{Drc}/enkelvoudiginformatieobjecten/{Doc}";
-            z.Responses[docUrl] = JsonSerializer.Serialize(new { url = docUrl });
-            z.Responses[$"{Zrc}/zaakinformatieobjecten?informatieobject={Uri.EscapeDataString(docUrl)}"] =
-                JsonSerializer.Serialize(zaken.Select(id => new { zaak = ZaakUrl(id) }));
+            z.Responses[$"{Zrc}/zaakinformatieobjecten?zaak={Uri.EscapeDataString(ZaakUrl(AllowedZaak))}"] = ZaakInformatieObjecten(linkedZaken.Contains(AllowedZaak));
+            z.Responses[$"{Zrc}/zaakinformatieobjecten?zaak={Uri.EscapeDataString(ZaakUrl(HiddenZaak))}"] = ZaakInformatieObjecten(linkedZaken.Contains(HiddenZaak));
             return z;
         }
+
+        private static string ZaakInformatieObjecten(bool containsDocument)
+            => JsonSerializer.Serialize(containsDocument
+                ? new[] { new { informatieobject = $"{Drc}/enkelvoudiginformatieobjecten/{Doc}" } }
+                : []);
 
         [TestMethod]
         public async Task Document_OfHiddenZaak_IsForbidden_ForMetadataAndDownload()
         {
             var z = CreateDocument(HiddenZaak);
-            AssertForbidden(await CreateController(z, true).GetDocument(Doc, "sys", default));
-            AssertForbidden(await CreateController(z, true).GetDocumentDownload(Doc, "sys", default));
+            AssertForbidden(await CreateController(z, true).GetDocument(HiddenZaak, Doc, "sys", default));
+            AssertForbidden(await CreateController(z, true).GetDocumentDownload(HiddenZaak, Doc, "sys", default));
         }
 
         [TestMethod]
         public async Task Document_OfAllowedZaak_IsProxied()
         {
             var z = CreateDocument(AllowedZaak);
-            Assert.IsInstanceOfType<ProxyResult>(await CreateController(z, true).GetDocument(Doc, "sys", default));
-            Assert.IsInstanceOfType<ProxyResult>(await CreateController(z, true).GetDocumentDownload(Doc, "sys", default));
+            Assert.IsInstanceOfType<ProxyResult>(await CreateController(z, true).GetDocument(AllowedZaak, Doc, "sys", default));
+            Assert.IsInstanceOfType<ProxyResult>(await CreateController(z, true).GetDocumentDownload(AllowedZaak, Doc, "sys", default));
         }
 
         [TestMethod]
-        public async Task Document_LinkedToAllowedAndHiddenZaak_IsForbidden()
+        public async Task Document_OfHiddenZaak_CannotBeRequestedViaAnAllowedZaak()
         {
-            AssertForbidden(await CreateController(CreateDocument(AllowedZaak, HiddenZaak), true).GetDocument(Doc, "sys", default));
+            // the user may see AllowedZaak, but the document only belongs to HiddenZaak
+            var z = CreateDocument(HiddenZaak);
+            AssertForbidden(await CreateController(z, true).GetDocument(AllowedZaak, Doc, "sys", default));
+            AssertForbidden(await CreateController(z, true).GetDocumentDownload(AllowedZaak, Doc, "sys", default));
+        }
+
+        [TestMethod]
+        public async Task Document_LinkedToAllowedAndHiddenZaak_IsAvailableViaTheAllowedZaak()
+        {
+            var z = CreateDocument(AllowedZaak, HiddenZaak);
+            Assert.IsInstanceOfType<ProxyResult>(await CreateController(z, true).GetDocument(AllowedZaak, Doc, "sys", default));
+            AssertForbidden(await CreateController(z, true).GetDocument(HiddenZaak, Doc, "sys", default));
         }
 
         [TestMethod]
         public async Task Document_WithoutAnyZaak_IsForbidden()
         {
-            AssertForbidden(await CreateController(CreateDocument(), true).GetDocument(Doc, "sys", default));
+            AssertForbidden(await CreateController(CreateDocument(), true).GetDocument(AllowedZaak, Doc, "sys", default));
         }
 
         // ---------- case list (claim 3: count leaks the total) ----------

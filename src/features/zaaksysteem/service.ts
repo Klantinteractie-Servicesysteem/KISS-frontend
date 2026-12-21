@@ -23,7 +23,6 @@ import { fetchWithSysteemId } from "@/services/fetch-with-systeem-id";
 
 const zakenApiPrefix = `/api/zaken`;
 const catalogiApiPrefix = `/api/catalogi`;
-const documentenApiPrefix = `/api/documenten`;
 
 const combineOverview = (multiple: ZaakDetails[][]) =>
   multiple
@@ -439,10 +438,13 @@ export const getDocumenten = async ({
     .then((x) => x.json());
 
   if (Array.isArray(infoObjecten)) {
+    const zaakId = zaakUrl.replace(/\/+$/, "").split("/").pop();
+
     const promises = infoObjecten.map(async (item: any) => {
       const id = item.informatieobject.split("/").pop();
 
-      const docUrl = `${documentenApiPrefix}/enkelvoudiginformatieobjecten/${id}`;
+      // het document wordt opgevraagd in de context van de zaak: de BFF controleert de toegang op basis van die zaak
+      const docUrl = `${zakenApiPrefix}/${zaakId}/documenten/${id}`;
       return fetchWithSysteemId(systeemId, docUrl)
         .then(throwIfNotOk) //todo 404 afvanengen?
         .then((x) => x.json())

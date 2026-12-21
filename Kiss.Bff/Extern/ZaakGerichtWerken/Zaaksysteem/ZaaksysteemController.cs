@@ -1,5 +1,6 @@
 ﻿using Kiss.Bff.Extern.Pabc;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Primitives;
 
 namespace Kiss.Bff.Extern.ZaakGerichtWerken.Zaaksysteem
 {
@@ -114,7 +115,7 @@ namespace Kiss.Bff.Extern.ZaakGerichtWerken.Zaaksysteem
             => AuthorizeAndProxyAsync(systemIdentifier, "zaken", $"statussen/{uuid}", query: "", async config =>
             {
                 var status = await zaaksysteemClient.GetAsync<StatusResource>($"{config.ZakenBaseUrl.TrimEnd('/')}/statussen/{uuid}", User, config, cancellationToken);
-                return ZaaksysteemUrls.TryGetResourceId(status.Zaak, "zaken", out var zaakId) ? [zaakId] : [];
+                return ZaaksysteemUrls.TryGetResourceId(status.Zaak, "zaken", out var zaakId) ? zaakId : null;
             }, cancellationToken);
 
         /// <summary>
@@ -122,38 +123,46 @@ namespace Kiss.Bff.Extern.ZaakGerichtWerken.Zaaksysteem
         /// all cases is not forwarded.
         /// </summary>
         [HttpGet("api/zaken/rollen")]
-        public Task<IActionResult> GetRollen([FromHeader(Name = "systemIdentifier")] string systemIdentifier, CancellationToken cancellationToken)
-            => ProxyZaakScopedListAsync(systemIdentifier, "rollen", cancellationToken);
+        public Task<IActionResult> GetRollen(
+            [FromQuery(Name = "zaak")] StringValues zaak,
+            [FromQuery(Name = "page")] StringValues page,
+            [FromHeader(Name = "systemIdentifier")] string systemIdentifier,
+            CancellationToken cancellationToken)
+            => AuthorizeAndProxyZaakListAsync(systemIdentifier, "rollen", zaak, page, cancellationToken);
 
         /// <summary>
         /// Zaakinformatieobjecten of a case. Only retrievable per case (?zaak=&lt;url&gt;).
         /// </summary>
         [HttpGet("api/zaken/zaakinformatieobjecten")]
-        public Task<IActionResult> GetZaakInformatieObjecten([FromHeader(Name = "systemIdentifier")] string systemIdentifier, CancellationToken cancellationToken)
-            => ProxyZaakScopedListAsync(systemIdentifier, "zaakinformatieobjecten", cancellationToken);
+        public Task<IActionResult> GetZaakInformatieObjecten(
+            [FromQuery(Name = "zaak")] StringValues zaak,
+            [FromQuery(Name = "page")] StringValues page,
+            [FromHeader(Name = "systemIdentifier")] string systemIdentifier,
+            CancellationToken cancellationToken)
+            => AuthorizeAndProxyZaakListAsync(systemIdentifier, "zaakinformatieobjecten", zaak, page, cancellationToken);
 
         /// <summary>
         /// Statustype from the catalogi API (contains no personal data and is not case-bound).
         /// </summary>
         [HttpGet("api/catalogi/statustypen/{uuid:guid}")]
         public Task<IActionResult> GetStatustype(Guid uuid, [FromHeader(Name = "systemIdentifier")] string systemIdentifier, CancellationToken cancellationToken)
-            => AuthorizeAndProxyAsync(systemIdentifier, "catalogi", $"statustypen/{uuid}", query: "", getZaakIds: null, cancellationToken);
+            => AuthorizeAndProxyAsync(systemIdentifier, "catalogi", $"statustypen/{uuid}", query: "", getZaakId: null, cancellationToken);
 
         /// <summary>
-        /// Metadata of a document. Access follows the zaaktype of all cases the document is linked to.
+        /// Metadata of a document, retrieved in the context of a case. Access follows the zaaktype of that case.
         /// </summary>
-        [HttpGet("api/documenten/enkelvoudiginformatieobjecten/{uuid:guid}")]
-        public Task<IActionResult> GetDocument(Guid uuid, [FromHeader(Name = "systemIdentifier")] string systemIdentifier, CancellationToken cancellationToken)
-            => AuthorizeAndProxyAsync(systemIdentifier, "documenten", $"enkelvoudiginformatieobjecten/{uuid}", query: "",
-                config => GetZaakIdsOfDocumentAsync(config, uuid, cancellationToken), cancellationToken);
+        [HttpGet("api/zaken/{zaakId:guid}/documenten/{documentId:guid}")]
+        public Task<IActionResult> GetDocument(Guid zaakId, Guid documentId, [FromHeader(Name = "systemIdentifier")] string systemIdentifier, CancellationToken cancellationToken)
+            => AuthorizeAndProxyAsync(systemIdentifier, "documenten", $"enkelvoudiginformatieobjecten/{documentId}", query: "",
+                config => GetZaakIdIfDocumentBelongsToZaakAsync(config, zaakId, documentId, cancellationToken), cancellationToken);
 
         /// <summary>
-        /// Download of a document. Same access control as the metadata.
+        /// Download of a document, in the context of a case. Same access control as the metadata.
         /// </summary>
-        [HttpGet("api/documenten/enkelvoudiginformatieobjecten/{uuid:guid}/download")]
-        public Task<IActionResult> GetDocumentDownload(Guid uuid, [FromHeader(Name = "systemIdentifier")] string systemIdentifier, CancellationToken cancellationToken)
-            => AuthorizeAndProxyAsync(systemIdentifier, "documenten", $"enkelvoudiginformatieobjecten/{uuid}/download", query: "",
-                config => GetZaakIdsOfDocumentAsync(config, uuid, cancellationToken), cancellationToken);
+        [HttpGet("api/zaken/{zaakId:guid}/documenten/{documentId:guid}/download")]
+        public Task<IActionResult> GetDocumentDownload(Guid zaakId, Guid documentId, [FromHeader(Name = "systemIdentifier")] string systemIdentifier, CancellationToken cancellationToken)
+            => AuthorizeAndProxyAsync(systemIdentifier, "documenten", $"enkelvoudiginformatieobjecten/{documentId}/download", query: "",
+                config => GetZaakIdIfDocumentBelongsToZaakAsync(config, zaakId, documentId, cancellationToken), cancellationToken);
 
         #region Zaken ophalen en verrijken
 
@@ -262,18 +271,18 @@ namespace Kiss.Bff.Extern.ZaakGerichtWerken.Zaaksysteem
         /// The request is only proxied when it asks for exactly one valid zaak; the user must then be
         /// allowed to see the zaaktype of that zaak (checked in <see cref="AuthorizeAndProxyAsync"/>).
         /// </summary>
-        private Task<IActionResult> ProxyZaakScopedListAsync(string systemIdentifier, string path, CancellationToken cancellationToken)
+        private Task<IActionResult> AuthorizeAndProxyZaakListAsync(string systemIdentifier, string path, StringValues zaak, StringValues page, CancellationToken cancellationToken)
         {
-            var error = TryBuildZaakScopedQuery(Request.Query, out var zaakId, out var forwardedQuery);
+            var error = TryBuildZaakScopedQuery(Request.Query.Keys, zaak, page, out var zaakId, out var forwardedQuery);
             if (error != null)
             {
                 return Task.FromResult<IActionResult>(Problem(title: "Ongeldig verzoek", detail: error, statusCode: 400));
             }
 
             // The zaak is already known from the query, so no lookup is needed to find out which zaak this belongs to.
-            Task<IReadOnlyCollection<Guid>> GetZaakIds(ZaaksysteemRegistry _) => Task.FromResult<IReadOnlyCollection<Guid>>([zaakId]);
+            Task<Guid?> GetZaakId(ZaaksysteemRegistry _) => Task.FromResult<Guid?>(zaakId);
 
-            return AuthorizeAndProxyAsync(systemIdentifier, "zaken", path, forwardedQuery, GetZaakIds, cancellationToken);
+            return AuthorizeAndProxyAsync(systemIdentifier, "zaken", path, forwardedQuery, GetZaakId, cancellationToken);
         }
 
         /// <summary>
@@ -282,70 +291,68 @@ namespace Kiss.Bff.Extern.ZaakGerichtWerken.Zaaksysteem
         /// forwarded query is rebuilt from the validated values (so no other filter, such as a BSN, can be added).
         /// </summary>
         /// <returns>An error message for the client if the query is invalid; otherwise <c>null</c>.</returns>
-        private static string? TryBuildZaakScopedQuery(IQueryCollection query, out Guid zaakId, out string forwardedQuery)
+        private static string? TryBuildZaakScopedQuery(IEnumerable<string> queryKeys, StringValues zaak, StringValues page, out Guid zaakId, out string forwardedQuery)
         {
             zaakId = Guid.Empty;
             forwardedQuery = "";
 
             // 1. Exactly one parameter 'zaak', which must be the URL of a zaak, and no parameters other than 'zaak' and 'page'.
-            var hasOnlyAllowedKeys = query.Keys.All(AllowedScopedListQueryKeys.Contains);
-            var hasSingleZaak = query.TryGetValue("zaak", out var zaakValues) && zaakValues.Count == 1;
+            //    Model binding only gives us the two known parameters, so the other keys are checked on the raw query.
+            var hasOnlyAllowedKeys = queryKeys.All(AllowedScopedListQueryKeys.Contains);
 
-            if (!hasOnlyAllowedKeys || !hasSingleZaak || !ZaaksysteemUrls.TryGetResourceId(zaakValues[0], "zaken", out zaakId))
+            if (!hasOnlyAllowedKeys || zaak.Count != 1 || !ZaaksysteemUrls.TryGetResourceId(zaak[0], "zaken", out zaakId))
             {
                 return "Geef precies één geldige zaak-URL op via de parameter 'zaak'.";
             }
 
-            forwardedQuery = "?zaak=" + Uri.EscapeDataString(zaakValues[0]!);
+            forwardedQuery = "?zaak=" + Uri.EscapeDataString(zaak[0]!);
 
             // 2. The parameter 'page' is optional, but if present it must be a single positive number.
-            if (query.TryGetValue("page", out var pageValues))
+            //    (an empty StringValues means the parameter was not given)
+            if (page.Count > 0)
             {
-                if (pageValues.Count != 1 || !int.TryParse(pageValues[0], out var page) || page < 1)
+                if (page.Count != 1 || !int.TryParse(page[0], out var pageNumber) || pageNumber < 1)
                 {
                     return "Ongeldige waarde voor 'page'.";
                 }
 
-                forwardedQuery += "&page=" + page;
+                forwardedQuery += "&page=" + pageNumber;
             }
 
             return null;
         }
 
         /// <summary>
-        /// Forwards a GET to the zaaksysteem. When PABC is active it is first determined which cases
-        /// the requested result belongs to, and the zaaktype of ALL those cases must be allowed.
-        /// If it cannot be determined which case it belongs to, access is denied.
+        /// Forwards a GET to the zaaksysteem. When PABC is active it is first determined which case
+        /// the requested result belongs to (<paramref name="getZaakId"/>), and the zaaktype of that case must be allowed.
+        /// If it cannot be determined which case it belongs to (<paramref name="getZaakId"/> returns <c>null</c>), access is denied.
+        /// Pass <c>null</c> for <paramref name="getZaakId"/> for resources that are not bound to a case: no PABC check is done.
         /// </summary>
         private async Task<IActionResult> AuthorizeAndProxyAsync(
             string systemIdentifier,
             string apiType,
             string relativePath,
             string query,
-            Func<ZaaksysteemRegistry, Task<IReadOnlyCollection<Guid>>>? getZaakIds,
+            Func<ZaaksysteemRegistry, Task<Guid?>>? getZaakId,
             CancellationToken cancellationToken)
         {
             var config = registryConfig.GetRegistrySystem(systemIdentifier)?.ZaaksysteemRegistry;
             if (config == null) return LogAndReturnConfigError(systemIdentifier);
 
-            if (getZaakIds != null && pabcClient != null && config.UsePabc)
+            if (getZaakId != null && pabcClient != null && config.UsePabc)
             {
                 try
                 {
-                    var zaakIds = await getZaakIds(config);
-                    var allowedZaaktypenIds = await GetAllowedZaaktypenIdsAsync(cancellationToken);
-
-                    if (zaakIds.Count == 0)
+                    var zaakId = await getZaakId(config);
+                    if (zaakId == null)
                     {
                         return NoAccess();
                     }
 
-                    foreach (var zaakId in zaakIds.Distinct())
+                    var allowedZaaktypenIds = await GetAllowedZaaktypenIdsAsync(cancellationToken);
+                    if (!await IsZaakAllowedAsync(config, zaakId.Value, allowedZaaktypenIds, cancellationToken))
                     {
-                        if (!await IsZaakAllowedAsync(config, zaakId, allowedZaaktypenIds, cancellationToken))
-                        {
-                            return NoAccess();
-                        }
+                        return NoAccess();
                     }
                 }
                 catch (ZaaksysteemException ex)
@@ -380,29 +387,23 @@ namespace Kiss.Bff.Extern.ZaakGerichtWerken.Zaaksysteem
         }
 
         /// <summary>
-        /// Finds the cases a document is linked to. The document itself does not know its case; the relation
-        /// is in the zaakinformatieobjecten of the zaaksysteem. We use the URL that the
-        /// document register itself returns, so that the link matches the setup of the zaaksysteem.
+        /// The caller names the case the document is requested for, so only the zaaktype of THAT case is checked by PABC.
+        /// That is only safe if the document really belongs to that case: otherwise any document id could be
+        /// combined with a case the user is allowed to see. We check this with one call: the zaakinformatieobjecten
+        /// of the case must contain the document. Returns the case id if so, and null (= no access) if not.
         /// </summary>
-        private async Task<IReadOnlyCollection<Guid>> GetZaakIdsOfDocumentAsync(ZaaksysteemRegistry config, Guid documentId, CancellationToken cancellationToken)
+        private async Task<Guid?> GetZaakIdIfDocumentBelongsToZaakAsync(ZaaksysteemRegistry config, Guid zaakId, Guid documentId, CancellationToken cancellationToken)
         {
-            var document = await zaaksysteemClient.GetAsync<InformatieObjectResource>(
-                $"{config.DocumentenBaseUrl.TrimEnd('/')}/enkelvoudiginformatieobjecten/{documentId}", User, config, cancellationToken);
-
-            if (string.IsNullOrWhiteSpace(document.Url)) return [];
+            var zaakUrl = $"{config.ZakenBaseUrl.TrimEnd('/')}/zaken/{zaakId}";
 
             var infoObjecten = await zaaksysteemClient.GetAsync<List<ZaakInformatieObjectResource>>(
-                $"{config.ZakenBaseUrl.TrimEnd('/')}/zaakinformatieobjecten?informatieobject={Uri.EscapeDataString(document.Url)}", User, config, cancellationToken);
+                $"{config.ZakenBaseUrl.TrimEnd('/')}/zaakinformatieobjecten?zaak={Uri.EscapeDataString(zaakUrl)}", User, config, cancellationToken);
 
-            var ids = new List<Guid>();
-            foreach (var infoObject in infoObjecten)
-            {
-                // a case we cannot trace means: no access
-                if (!ZaaksysteemUrls.TryGetResourceId(infoObject.Zaak, "zaken", out var zaakId)) return [];
-                ids.Add(zaakId);
-            }
+            var isLinked = infoObjecten.Any(infoObject =>
+                ZaaksysteemUrls.TryGetResourceId(infoObject.InformatieObject, "enkelvoudiginformatieobjecten", out var linkedDocumentId)
+                && linkedDocumentId == documentId);
 
-            return ids;
+            return isLinked ? zaakId : null;
         }
 
         private ObjectResult NoAccess() => Problem(title: "Geen toegang", detail: "U heeft geen toegang tot dit zaaktype.", statusCode: 403);
