@@ -259,35 +259,57 @@ namespace Kiss.Bff.Extern.ZaakGerichtWerken.Zaaksysteem
 
         /// <summary>
         /// For lists that may only be retrieved per case (rollen, zaakinformatieobjecten).
-        /// Only the parameters <c>zaak</c> and <c>page</c> are forwarded; the zaak URL is validated.
+        /// The request is only proxied when it asks for exactly one valid zaak; the user must then be
+        /// allowed to see the zaaktype of that zaak (checked in <see cref="AuthorizeAndProxyAsync"/>).
         /// </summary>
         private Task<IActionResult> ProxyZaakScopedListAsync(string systemIdentifier, string path, CancellationToken cancellationToken)
         {
-            var query = Request.Query;
-
-            if (query.Keys.Any(k => !AllowedScopedListQueryKeys.Contains(k))
-                || !query.TryGetValue("zaak", out var zaakValues) || zaakValues.Count != 1
-                || !ZaaksysteemUrls.TryGetResourceId(zaakValues[0], "zaken", out var zaakId))
+            var error = TryBuildZaakScopedQuery(Request.Query, out var zaakId, out var forwardedQuery);
+            if (error != null)
             {
-                return Task.FromResult<IActionResult>(Problem(
-                    title: "Ongeldig verzoek",
-                    detail: "Geef precies één geldige zaak-URL op via de parameter 'zaak'.",
-                    statusCode: 400));
+                return Task.FromResult<IActionResult>(Problem(title: "Ongeldig verzoek", detail: error, statusCode: 400));
             }
 
-            var forwardedQuery = "?zaak=" + Uri.EscapeDataString(zaakValues[0]!);
+            // The zaak is already known from the query, so no lookup is needed to find out which zaak this belongs to.
+            Task<IReadOnlyCollection<Guid>> GetZaakIds(ZaaksysteemRegistry _) => Task.FromResult<IReadOnlyCollection<Guid>>([zaakId]);
 
+            return AuthorizeAndProxyAsync(systemIdentifier, "zaken", path, forwardedQuery, GetZaakIds, cancellationToken);
+        }
+
+        /// <summary>
+        /// Validates the query string of a zaak-scoped list request and builds the query that is sent to the zaaksysteem.
+        /// Nothing from the original query is forwarded as-is: only <c>zaak</c> and <c>page</c> are accepted, and the
+        /// forwarded query is rebuilt from the validated values (so no other filter, such as a BSN, can be added).
+        /// </summary>
+        /// <returns>An error message for the client if the query is invalid; otherwise <c>null</c>.</returns>
+        private static string? TryBuildZaakScopedQuery(IQueryCollection query, out Guid zaakId, out string forwardedQuery)
+        {
+            zaakId = Guid.Empty;
+            forwardedQuery = "";
+
+            // 1. Exactly one parameter 'zaak', which must be the URL of a zaak, and no parameters other than 'zaak' and 'page'.
+            var hasOnlyAllowedKeys = query.Keys.All(AllowedScopedListQueryKeys.Contains);
+            var hasSingleZaak = query.TryGetValue("zaak", out var zaakValues) && zaakValues.Count == 1;
+
+            if (!hasOnlyAllowedKeys || !hasSingleZaak || !ZaaksysteemUrls.TryGetResourceId(zaakValues[0], "zaken", out zaakId))
+            {
+                return "Geef precies één geldige zaak-URL op via de parameter 'zaak'.";
+            }
+
+            forwardedQuery = "?zaak=" + Uri.EscapeDataString(zaakValues[0]!);
+
+            // 2. The parameter 'page' is optional, but if present it must be a single positive number.
             if (query.TryGetValue("page", out var pageValues))
             {
                 if (pageValues.Count != 1 || !int.TryParse(pageValues[0], out var page) || page < 1)
                 {
-                    return Task.FromResult<IActionResult>(Problem(title: "Ongeldig verzoek", detail: "Ongeldige waarde voor 'page'.", statusCode: 400));
+                    return "Ongeldige waarde voor 'page'.";
                 }
 
                 forwardedQuery += "&page=" + page;
             }
 
-            return AuthorizeAndProxyAsync(systemIdentifier, "zaken", path, forwardedQuery, _ => Task.FromResult<IReadOnlyCollection<Guid>>([zaakId]), cancellationToken);
+            return null;
         }
 
         /// <summary>
