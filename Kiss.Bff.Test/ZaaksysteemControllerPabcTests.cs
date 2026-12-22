@@ -182,7 +182,7 @@ namespace Kiss.Bff.Test
         public async Task Zaakinformatieobjecten_HiddenZaak_IsForbidden()
         {
             var c = CreateController(CreateZaaksysteem(), pabcConfigured: true, $"?zaak={Uri.EscapeDataString(ZaakUrl(HiddenZaak))}");
-            AssertForbidden(await c.GetZaakInformatieObjecten(Q(c, "zaak"), Q(c, "page"), "sys", default));
+            AssertForbidden(await c.GetZaakInformatieObjecten(Q(c, "zaak"), "sys", default));
         }
 
         [TestMethod]
