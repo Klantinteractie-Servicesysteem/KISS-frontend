@@ -152,23 +152,20 @@ namespace Kiss.Bff.Extern.ZaakGerichtWerken.Zaaksysteem
         /// all cases is not forwarded.
         /// </summary>
         [HttpGet("api/zaken/rollen")]
-        public Task<IActionResult> GetRollen(
-            [FromQuery(Name = "zaak")] StringValues zaak,
-            [FromQuery(Name = "page")] StringValues page,
+        public Task<IActionResult> GetRollen( string zaak, string? page, 
+    
             [FromHeader(Name = "systemIdentifier")] string systemIdentifier,
             CancellationToken cancellationToken)
-            => AuthorizeAndProxyZaakListAsync(systemIdentifier, "rollen", zaak, page, cancellationToken);
+            => AuthorizeAndProxyZaakListAsync(systemIdentifier, "rollen", zaak, page ?? "1", cancellationToken);
 
         /// <summary>
         /// Zaakinformatieobjecten of a case. Only retrievable per case (?zaak=&lt;url&gt;).
         /// </summary>
         [HttpGet("api/zaken/zaakinformatieobjecten")]
-        public Task<IActionResult> GetZaakInformatieObjecten(
-            [FromQuery(Name = "zaak")] StringValues zaak,
-            [FromQuery(Name = "page")] StringValues page,
+        public Task<IActionResult> GetZaakInformatieObjecten(string  zaak, 
             [FromHeader(Name = "systemIdentifier")] string systemIdentifier,
             CancellationToken cancellationToken)
-            => AuthorizeAndProxyZaakListAsync(systemIdentifier, "zaakinformatieobjecten", zaak, page, cancellationToken);
+            => AuthorizeAndProxyZaakListAsync(systemIdentifier, "zaakinformatieobjecten", zaak, null , cancellationToken);
 
         /// <summary>
         /// Statustype from the catalogi API (contains no personal data and is not case-bound).
@@ -300,7 +297,7 @@ namespace Kiss.Bff.Extern.ZaakGerichtWerken.Zaaksysteem
         /// The request is only proxied when it asks for exactly one valid zaak; the user must then be
         /// allowed to see the zaaktype of that zaak (checked in <see cref="AuthorizeAndProxyAsync"/>).
         /// </summary>
-        private Task<IActionResult> AuthorizeAndProxyZaakListAsync(string systemIdentifier, string path, StringValues zaak, StringValues page, CancellationToken cancellationToken)
+        private Task<IActionResult> AuthorizeAndProxyZaakListAsync(string systemIdentifier, string path, string zaak, string? page, CancellationToken cancellationToken)
         {
             var error = TryBuildZaakScopedQuery(Request.Query.Keys, zaak, page, out var zaakId, out var forwardedQuery);
             if (error != null)
@@ -320,7 +317,7 @@ namespace Kiss.Bff.Extern.ZaakGerichtWerken.Zaaksysteem
         /// forwarded query is rebuilt from the validated values (so no other filter, such as a BSN, can be added).
         /// </summary>
         /// <returns>An error message for the client if the query is invalid; otherwise <c>null</c>.</returns>
-        private static string? TryBuildZaakScopedQuery(IEnumerable<string> queryKeys, StringValues zaak, StringValues page, out Guid zaakId, out string forwardedQuery)
+        private static string? TryBuildZaakScopedQuery(IEnumerable<string> queryKeys, string zaak, string? page, out Guid zaakId, out string forwardedQuery)
         {
             zaakId = Guid.Empty;
             forwardedQuery = "";
@@ -329,18 +326,18 @@ namespace Kiss.Bff.Extern.ZaakGerichtWerken.Zaaksysteem
             //    Model binding only gives us the two known parameters, so the other keys are checked on the raw query.
             var hasOnlyAllowedKeys = queryKeys.All(AllowedScopedListQueryKeys.Contains);
 
-            if (!hasOnlyAllowedKeys || zaak.Count != 1 || !ZaaksysteemUrls.TryGetResourceId(zaak[0], "zaken", out zaakId))
+            if (!hasOnlyAllowedKeys || string.IsNullOrEmpty(zaak) || !ZaaksysteemUrls.TryGetResourceId(zaak, "zaken", out zaakId))
             {
                 return "Geef precies één geldige zaak-URL op via de parameter 'zaak'.";
             }
 
-            forwardedQuery = "?zaak=" + Uri.EscapeDataString(zaak[0]!);
+            forwardedQuery = "?zaak=" + Uri.EscapeDataString(zaak);
 
             // 2. The parameter 'page' is optional, but if present it must be a single positive number.
-            //    (an empty StringValues means the parameter was not given)
-            if (page.Count > 0)
+            //    (a null/empty value means the parameter was not given)
+            if (!string.IsNullOrEmpty(page))
             {
-                if (page.Count != 1 || !int.TryParse(page[0], out var pageNumber) || pageNumber < 1)
+                if (!int.TryParse(page, out var pageNumber) || pageNumber < 1)
                 {
                     return "Ongeldige waarde voor 'page'.";
                 }
