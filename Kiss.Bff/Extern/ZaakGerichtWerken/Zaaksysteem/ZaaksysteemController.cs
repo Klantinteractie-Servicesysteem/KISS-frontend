@@ -1,4 +1,5 @@
-﻿using Kiss.Bff.Extern.Pabc;
+﻿using System.Text.Json;
+using Kiss.Bff.Extern.Pabc;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Primitives;
 
@@ -109,14 +110,42 @@ namespace Kiss.Bff.Extern.ZaakGerichtWerken.Zaaksysteem
 
         /// <summary>
         /// Status of a case. Access follows the zaaktype of the case the status belongs to.
+        /// The status is fetched once: its zaak is needed for the PABC check, and the same response is returned
+        /// to the caller (so unlike the other routes this one does not proxy a second request).
         /// </summary>
         [HttpGet("api/zaken/statussen/{uuid:guid}")]
-        public Task<IActionResult> GetStatus(Guid uuid, [FromHeader(Name = "systemIdentifier")] string systemIdentifier, CancellationToken cancellationToken)
-            => AuthorizeAndProxyAsync(systemIdentifier, "zaken", $"statussen/{uuid}", query: "", async config =>
+        public async Task<IActionResult> GetStatus(Guid uuid, [FromHeader(Name = "systemIdentifier")] string systemIdentifier, CancellationToken cancellationToken)
+        {
+            var config = registryConfig.GetRegistrySystem(systemIdentifier)?.ZaaksysteemRegistry;
+            if (config == null) return LogAndReturnConfigError(systemIdentifier);
+
+            try
             {
-                var status = await zaaksysteemClient.GetAsync<StatusResource>($"{config.ZakenBaseUrl.TrimEnd('/')}/statussen/{uuid}", User, config, cancellationToken);
-                return ZaaksysteemUrls.TryGetResourceId(status.Zaak, "zaken", out var zaakId) ? zaakId : null;
-            }, cancellationToken);
+                // 1. fetch the status
+                var status = await zaaksysteemClient.GetAsync<JsonElement>($"{config.ZakenBaseUrl.TrimEnd('/')}/statussen/{uuid}", User, config, cancellationToken);
+
+                // 2. check the zaaktype of the zaak the status belongs to
+                if (IsPabcActive(config) && await CheckZaakAccessAsync(config, GetZaakIdOfStatus(status), cancellationToken) is { } noAccess)
+                {
+                    return noAccess;
+                }
+
+                // 3. return what we already fetched
+                return Ok(status);
+            }
+            catch (ZaaksysteemException ex)
+            {
+                return ZaaksysteemErrorResult(ex);
+            }
+        }
+
+        private static Guid? GetZaakIdOfStatus(JsonElement status)
+            => status.ValueKind == JsonValueKind.Object
+               && status.TryGetProperty("zaak", out var zaak)
+               && zaak.ValueKind == JsonValueKind.String
+               && ZaaksysteemUrls.TryGetResourceId(zaak.GetString(), "zaken", out var zaakId)
+                ? zaakId
+                : null;
 
         /// <summary>
         /// Rollen of a case. Only retrievable per case (?zaak=&lt;url&gt;); searching by, for example, BSN across
@@ -339,31 +368,16 @@ namespace Kiss.Bff.Extern.ZaakGerichtWerken.Zaaksysteem
             var config = registryConfig.GetRegistrySystem(systemIdentifier)?.ZaaksysteemRegistry;
             if (config == null) return LogAndReturnConfigError(systemIdentifier);
 
-            if (getZaakId != null && pabcClient != null && config.UsePabc)
+            if (getZaakId != null && IsPabcActive(config))
             {
                 try
                 {
-                    var zaakId = await getZaakId(config);
-                    if (zaakId == null)
-                    {
-                        return NoAccess();
-                    }
-
-                    var allowedZaaktypenIds = await GetAllowedZaaktypenIdsAsync(cancellationToken);
-                    if (!await IsZaakAllowedAsync(config, zaakId.Value, allowedZaaktypenIds, cancellationToken))
-                    {
-                        return NoAccess();
-                    }
+                    var noAccess = await CheckZaakAccessAsync(config, await getZaakId(config), cancellationToken);
+                    if (noAccess != null) return noAccess;
                 }
                 catch (ZaaksysteemException ex)
                 {
-                    logger.LogError(ex, "Fout bij controleren van toegang");
-                    return new ContentResult
-                    {
-                        StatusCode = (int?)ex.StatusCode ?? 502,
-                        Content = ex.ResponseBody,
-                        ContentType = ex.ContentType
-                    };
+                    return ZaaksysteemErrorResult(ex);
                 }
             }
 
@@ -376,6 +390,37 @@ namespace Kiss.Bff.Extern.ZaakGerichtWerken.Zaaksysteem
                 config.ApplyHeaders(message.Headers, User);
                 return message;
             });
+        }
+
+        private bool IsPabcActive(ZaaksysteemRegistry config) => pabcClient != null && config.UsePabc;
+
+        /// <summary>
+        /// Checks that the user's PABC rights allow the zaaktype of the given zaak.
+        /// Returns <c>null</c> if access is allowed, otherwise the result to return (403). No zaak (<c>null</c>) means no access.
+        /// Throws <see cref="ZaaksysteemException"/> if the zaaksysteem cannot be queried.
+        /// </summary>
+        private async Task<IActionResult?> CheckZaakAccessAsync(ZaaksysteemRegistry config, Guid? zaakId, CancellationToken cancellationToken)
+        {
+            if (zaakId == null)
+            {
+                return NoAccess();
+            }
+
+            var allowedZaaktypenIds = await GetAllowedZaaktypenIdsAsync(cancellationToken);
+
+            return await IsZaakAllowedAsync(config, zaakId.Value, allowedZaaktypenIds, cancellationToken) ? null : NoAccess();
+        }
+
+        /// <summary>Passes the error response of the zaaksysteem on to the caller.</summary>
+        private ContentResult ZaaksysteemErrorResult(ZaaksysteemException ex)
+        {
+            logger.LogError(ex, "Fout bij controleren van toegang");
+            return new ContentResult
+            {
+                StatusCode = (int?)ex.StatusCode ?? 502,
+                Content = ex.ResponseBody,
+                ContentType = ex.ContentType
+            };
         }
 
         private async Task<bool> IsZaakAllowedAsync(ZaaksysteemRegistry config, Guid zaakId, IReadOnlySet<string> allowedZaaktypenIds, CancellationToken cancellationToken)

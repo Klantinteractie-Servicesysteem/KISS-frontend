@@ -215,8 +215,14 @@ namespace Kiss.Bff.Test
         public async Task Status_OfAllowedZaak_IsProxied()
         {
             var z = CreateZaaksysteem();
-            z.Responses[$"{Zrc}/statussen/{Status}"] = JsonSerializer.Serialize(new { zaak = ZaakUrl(AllowedZaak) });
-            Assert.IsInstanceOfType<ProxyResult>(await CreateController(z, true).GetStatus(Status, "sys", default));
+            z.Responses[$"{Zrc}/statussen/{Status}"] = JsonSerializer.Serialize(new { zaak = ZaakUrl(AllowedZaak), statustype = $"{Ztc}/statustypen/x" });
+
+            var result = await CreateController(z, true).GetStatus(Status, "sys", default) as OkObjectResult;
+
+            // the complete status is returned (the frontend needs statustype), and it is fetched only once
+            var status = (System.Text.Json.JsonElement)result!.Value!;
+            Assert.AreEqual($"{Ztc}/statustypen/x", status.GetProperty("statustype").GetString());
+            Assert.AreEqual(1, z.Requests.Count(r => r.EndsWith($"/statussen/{Status}")));
         }
 
         // ---------- statustype (not bound to a zaak) ----------
