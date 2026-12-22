@@ -23,6 +23,7 @@ env:
   VERSION: ""
   REVISION: ""
   CHART_NAME: kiss-chart
+  REGISTRY_HOST: ghcr.io
   CHART_URL: ghcr.io/klantinteractie-servicesysteem
   SYNCTOOL_IMAGE_NAME: kiss-elastic-sync
   # CONTAINER_REGISTRY_BASE and CONTAINER_PROJECT_NAME are defined in the .env file because they are used in the docker-compose.deploy.yaml file.
@@ -205,7 +206,7 @@ jobs:
         working-directory: helm
         run: |
           helm package ./${{env.CHART_NAME}}
-          echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ${{ env.CHART_URL }} --username ${{ github.actor }} --password-stdin
+          echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ${{ env.REGISTRY_HOST }} --username ${{ github.actor }} --password-stdin
           helm push ${{env.CHART_NAME}}-${{ env.VERSION }}.tgz oci://${{ env.CHART_URL }}
 
   elastic-sync-integration-test:
