@@ -40,17 +40,18 @@ namespace Kiss.Bff.Extern.Logboek
             {
                 return new();
             }
-
-            ApplyHeaders(context.ProxyRequest.Headers);
-
-            var isObjectsEndpoint = request.Path.Value?.AsSpan().TrimEnd('/').EndsWith("objects") ?? false;
-            if (isObjectsEndpoint)
+            else
             {
-                context.Query.Collection["type"] = new(ObjectTypeUrl);
-                context.Query.Collection["typeVersion"] = new(TypeVersion);
-            }
+                ApplyHeaders(context.ProxyRequest.Headers);
+                var isObjectsEndpoint = request.Path.Value?.AsSpan().TrimEnd('/').EndsWith("objects") ?? false;
+                if (isObjectsEndpoint)
+                {
+                    context.Query.Collection["type"] = new(ObjectTypeUrl);
+                    context.Query.Collection["typeVersion"] = new(TypeVersion);
+                }
 
-            return new();
+                return new();
+            }
         }
 
         public void ApplyHeaders(HttpRequestHeaders headers)

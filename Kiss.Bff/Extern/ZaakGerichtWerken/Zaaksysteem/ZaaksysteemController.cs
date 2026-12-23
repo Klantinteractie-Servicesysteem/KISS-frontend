@@ -1,7 +1,6 @@
 ﻿using System.Text.Json;
 using Kiss.Bff.Extern.Pabc;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Primitives;
 
 namespace Kiss.Bff.Extern.ZaakGerichtWerken.Zaaksysteem
 {
@@ -36,19 +35,13 @@ namespace Kiss.Bff.Extern.ZaakGerichtWerken.Zaaksysteem
                     : null;
 
                 var enrichedZaken = EnrichAndFilterZaken(zakenResponse.Results, zaaktypeByUrl, allowedZaaktypenIds);
-                zakenResponse.Results = enrichedZaken;
 
-                if (allowedZaaktypenIds != null)
+                // No pagination links, and with PABC only authorized cases are counted, so unauthorized cases don't show up
+                return Ok(new ZakenListResponse
                 {
-                    // The zaaksysteem paginates before the PABC filter. Count/next/previous then also refer to
-                    // the hidden cases and would reveal their existence. Therefore we recalculate count
-                    // and do not pass on pagination links.
-                    zakenResponse.Count = enrichedZaken.Count;
-                    zakenResponse.Next = null;
-                    zakenResponse.Previous = null;
-                }
-
-                return Ok(zakenResponse);
+                    Count = allowedZaaktypenIds == null ? zakenResponse.Count : enrichedZaken.Count,
+                    Results = enrichedZaken
+                });
             }
             catch (ZaaksysteemException ex)
             {
@@ -152,20 +145,19 @@ namespace Kiss.Bff.Extern.ZaakGerichtWerken.Zaaksysteem
         /// all cases is not forwarded.
         /// </summary>
         [HttpGet("api/zaken/rollen")]
-        public Task<IActionResult> GetRollen( string zaak, string? page, 
-    
+        public Task<IActionResult> GetRollen(string zaak, string? page,
             [FromHeader(Name = "systemIdentifier")] string systemIdentifier,
             CancellationToken cancellationToken)
-            => AuthorizeAndProxyZaakListAsync(systemIdentifier, "rollen", zaak, page ?? "1", cancellationToken);
+            => AuthorizeAndProxyAsync(systemIdentifier, "rollen", zaak, page ?? "1", cancellationToken);
 
         /// <summary>
         /// Zaakinformatieobjecten of a case. Only retrievable per case (?zaak=&lt;url&gt;).
         /// </summary>
         [HttpGet("api/zaken/zaakinformatieobjecten")]
-        public Task<IActionResult> GetZaakInformatieObjecten(string  zaak, 
+        public Task<IActionResult> GetZaakInformatieObjecten(string zaak,
             [FromHeader(Name = "systemIdentifier")] string systemIdentifier,
             CancellationToken cancellationToken)
-            => AuthorizeAndProxyZaakListAsync(systemIdentifier, "zaakinformatieobjecten", zaak, null , cancellationToken);
+            => AuthorizeAndProxyAsync(systemIdentifier, "zaakinformatieobjecten", zaak, null , cancellationToken);
 
         /// <summary>
         /// Statustype from the catalogi API (contains no personal data and is not case-bound).
@@ -290,16 +282,14 @@ namespace Kiss.Bff.Extern.ZaakGerichtWerken.Zaaksysteem
 
         #region Generic proxy
 
-        private static readonly HashSet<string> AllowedScopedListQueryKeys = new(StringComparer.Ordinal) { "zaak", "page" };
-
         /// <summary>
         /// For lists that may only be retrieved per case (rollen, zaakinformatieobjecten).
-        /// The request is only proxied when it asks for exactly one valid zaak; the user must then be
-        /// allowed to see the zaaktype of that zaak (checked in <see cref="AuthorizeAndProxyAsync"/>).
+        /// The request is only proxied when it has a valid zaak URL; the user must then be
+        /// allowed to see the zaaktype of that zaak.
         /// </summary>
-        private Task<IActionResult> AuthorizeAndProxyZaakListAsync(string systemIdentifier, string path, string zaak, string? page, CancellationToken cancellationToken)
+        private Task<IActionResult> AuthorizeAndProxyAsync(string systemIdentifier, string path, string zaak, string? page, CancellationToken cancellationToken)
         {
-            var error = TryBuildZaakScopedQuery(Request.Query.Keys, zaak, page, out var zaakId, out var forwardedQuery);
+            var error = TryBuildZaakScopedQuery(zaak, page, out var zaakId, out var forwardedQuery);
             if (error != null)
             {
                 return Task.FromResult<IActionResult>(Problem(title: "Ongeldig verzoek", detail: error, statusCode: 400));
@@ -312,29 +302,24 @@ namespace Kiss.Bff.Extern.ZaakGerichtWerken.Zaaksysteem
         }
 
         /// <summary>
-        /// Validates the query string of a zaak-scoped list request and builds the query that is sent to the zaaksysteem.
-        /// Nothing from the original query is forwarded as-is: only <c>zaak</c> and <c>page</c> are accepted, and the
-        /// forwarded query is rebuilt from the validated values (so no other filter, such as a BSN, can be added).
+        /// Builds the query that is sent to the zaaksysteem.
+        /// Nothing from the original query is forwarded as-is: the query is rebuilt from the validated <c>zaak</c> and
+        /// <c>page</c> values. Any other parameter, such as a BSN filter, is ignored and never reaches the zaaksysteem.
         /// </summary>
         /// <returns>An error message for the client if the query is invalid; otherwise <c>null</c>.</returns>
-        private static string? TryBuildZaakScopedQuery(IEnumerable<string> queryKeys, string zaak, string? page, out Guid zaakId, out string forwardedQuery)
+        private static string? TryBuildZaakScopedQuery(string zaak, string? page, out Guid zaakId, out string forwardedQuery)
         {
             zaakId = Guid.Empty;
             forwardedQuery = "";
-
-            // 1. Exactly one parameter 'zaak', which must be the URL of a zaak, and no parameters other than 'zaak' and 'page'.
-            //    Model binding only gives us the two known parameters, so the other keys are checked on the raw query.
-            var hasOnlyAllowedKeys = queryKeys.All(AllowedScopedListQueryKeys.Contains);
-
-            if (!hasOnlyAllowedKeys || string.IsNullOrEmpty(zaak) || !ZaaksysteemUrls.TryGetResourceId(zaak, "zaken", out zaakId))
+            if (string.IsNullOrEmpty(zaak) || !ZaaksysteemUrls.TryGetResourceId(zaak, "zaken", out zaakId))
             {
-                return "Geef precies één geldige zaak-URL op via de parameter 'zaak'.";
+                return "Geef een geldige zaak-URL op via de parameter 'zaak'.";
             }
 
             forwardedQuery = "?zaak=" + Uri.EscapeDataString(zaak);
 
-            // 2. The parameter 'page' is optional, but if present it must be a single positive number.
-            //    (a null/empty value means the parameter was not given)
+            // The parameter 'page' is optional, but if present it must be a single positive number.
+            // (a null/empty value means the parameter was not given)
             if (!string.IsNullOrEmpty(page))
             {
                 if (!int.TryParse(page, out var pageNumber) || pageNumber < 1)

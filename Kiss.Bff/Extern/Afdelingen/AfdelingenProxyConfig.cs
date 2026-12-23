@@ -50,15 +50,18 @@ namespace Kiss.Bff.Afdelingen
             {
                 return new ValueTask();
             }
-
-            ApplyHeaders(context.ProxyRequest.Headers, context.HttpContext.User);
-            var request = context.HttpContext.Request;
-            var isObjectsEndpoint = request.Path.Value?.AsSpan().TrimEnd('/').EndsWith("objects") ?? false;
-            if (request.Method == HttpMethods.Get && isObjectsEndpoint)
+            else
             {
-                context.Query.Collection["type"] = new(ObjectTypeUrl);
+                ApplyHeaders(context.ProxyRequest.Headers, context.HttpContext.User);
+                var request = context.HttpContext.Request;
+                var isObjectsEndpoint = request.Path.Value?.AsSpan().TrimEnd('/').EndsWith("objects") ?? false;
+                if (request.Method == HttpMethods.Get && isObjectsEndpoint)
+                {
+                    context.Query.Collection["type"] = new(ObjectTypeUrl);
+                }
+
+                return new();
             }
-            return new();
         }
 
         public void ApplyHeaders(HttpRequestHeaders headers, System.Security.Claims.ClaimsPrincipal user)

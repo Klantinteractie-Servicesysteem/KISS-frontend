@@ -159,11 +159,17 @@ namespace Kiss.Bff.Test
         }
 
         [TestMethod]
-        public async Task Rollen_BsnFilterNextToAllowedZaak_IsRejected()
+        public async Task Rollen_BsnFilterNextToAllowedZaak_IsNotForwarded()
         {
             var c = CreateController(CreateZaaksysteem(), pabcConfigured: true,
                 $"?zaak={Uri.EscapeDataString(ZaakUrl(AllowedZaak))}&betrokkeneIdentificatie__natuurlijkPersoon__inpBsn=999990408");
-            AssertStatus(await c.GetRollen(Q(c, "zaak"), Q(c, "page"), "sys", default), 400);
+            var result = await c.GetRollen(Q(c, "zaak"), Q(c, "page"), "sys", default);
+
+            var proxy = result as ProxyResult;
+            Assert.IsNotNull(proxy);
+            using var request = proxy.RequestFactory();
+            // the query is rebuilt from zaak and page only, so the BSN filter never reaches the zaaksysteem
+            Assert.AreEqual($"{Zrc}/rollen?zaak={Uri.EscapeDataString(ZaakUrl(AllowedZaak))}&page=1", request.RequestUri!.OriginalString);
         }
 
         [TestMethod]
@@ -315,13 +321,14 @@ namespace Kiss.Bff.Test
             });
 
             var result = await CreateController(z, true).GetZakenList("sys", default) as OkObjectResult;
-            var page = result?.Value as ZakenPaginatedResponse;
+            var page = result?.Value as ZakenListResponse;
 
             Assert.IsNotNull(page);
             Assert.AreEqual(1, page.Results.Count);
             Assert.AreEqual(1, page.Count);
-            Assert.IsNull(page.Next);
-            Assert.IsNull(page.Previous);
+            var json = JsonSerializer.SerializeToElement(page);
+            Assert.IsFalse(json.TryGetProperty("next", out _));
+            Assert.IsFalse(json.TryGetProperty("previous", out _));
         }
 
         // ---------- URL-helper ----------
