@@ -19,17 +19,23 @@ export type BellerHerkenning =
   | { status: "gelukt"; personen: number; bedrijven: number }
   | { status: "mislukt" };
 
-async function findPartijIds(systeemId: string, telefoonnummer: string) {
+async function findPartijIds(
+  systeemId: string,
+  telefoonnummer: string,
+  signal: AbortSignal,
+) {
   const ids = new Set<string>();
   let page = 1;
   let next: string | null | undefined;
 
   do {
+    signal.throwIfAborted();
     const result = await searchDigitaleAdressen({
       systeemId,
       adres: telefoonnummer,
       page: page++,
       expand: [],
+      signal,
     });
     next = result.next;
 
@@ -48,10 +54,16 @@ async function findPartijIds(systeemId: string, telefoonnummer: string) {
   return [...ids];
 }
 
-function fetchPartij(systeemId: string, uuid: string): Promise<Partij> {
+function fetchPartij(
+  systeemId: string,
+  uuid: string,
+  signal: AbortSignal,
+): Promise<Partij> {
+  signal.throwIfAborted();
   return fetchWithSysteemId(
     systeemId,
     `/api/klantinteracties/api/v1/partijen/${uuid}`,
+    { signal },
   )
     .then(throwIfNotOk)
     .then(parseJson);
@@ -85,6 +97,7 @@ function getKlantKey(partij: Partij) {
 
 async function countKlanten(
   telefoonnummer: string,
+  signal: AbortSignal,
 ): Promise<BellerHerkenning | undefined> {
   const systemen = (await fetchSystemen()).filter(
     (x) => x.registryVersion === registryVersions.ok2,
@@ -98,9 +111,9 @@ async function countKlanten(
 
   await Promise.all(
     systemen.map(async ({ identifier }) => {
-      const partijIds = await findPartijIds(identifier, telefoonnummer);
+      const partijIds = await findPartijIds(identifier, telefoonnummer, signal);
       const partijen = await Promise.all(
-        partijIds.map((id) => fetchPartij(identifier, id)),
+        partijIds.map((id) => fetchPartij(identifier, id, signal)),
       );
 
       for (const partij of partijen) {
@@ -127,16 +140,19 @@ async function countKlanten(
 export async function herkenBeller(
   telefoonnummer: string,
 ): Promise<BellerHerkenning | undefined> {
+  const controller = new AbortController();
   let timeout: ReturnType<typeof setTimeout> | undefined;
 
   try {
     return await Promise.race([
-      countKlanten(telefoonnummer),
+      countKlanten(telefoonnummer, controller.signal),
       new Promise<never>((_, reject) => {
         timeout = setTimeout(reject, BELLER_HERKENNING_TIMEOUT_MS);
       }),
     ]);
   } catch {
+    // stops running requests and prevents new ones, after a timeout or an error
+    controller.abort();
     return { status: "mislukt" };
   } finally {
     clearTimeout(timeout);

@@ -96,7 +96,7 @@ describe("herkenBeller", () => {
     expect(await herkenBeller(nummer)).toEqual({ status: "mislukt" });
   });
 
-  it("fails when OpenKlant is too slow", async () => {
+  it("cancels the lookup when OpenKlant is too slow", async () => {
     vi.useFakeTimers();
     setup([]);
     vi.mocked(searchDigitaleAdressen).mockReturnValue(new Promise(() => {}));
@@ -105,6 +105,27 @@ describe("herkenBeller", () => {
     await vi.advanceTimersByTimeAsync(BELLER_HERKENNING_TIMEOUT_MS);
 
     expect(await result).toEqual({ status: "mislukt" });
+    expect(
+      vi.mocked(searchDigitaleAdressen).mock.calls[0][0].signal?.aborted,
+    ).toBe(true);
+  });
+
+  it("requests nothing more after the timeout", async () => {
+    vi.useFakeTimers();
+    setup([]);
+    let answer: (value: any) => void = () => {};
+    vi.mocked(searchDigitaleAdressen).mockReturnValue(
+      new Promise((resolve) => (answer = resolve)),
+    );
+
+    const result = herkenBeller(nummer);
+    await vi.advanceTimersByTimeAsync(BELLER_HERKENNING_TIMEOUT_MS);
+    await result;
+    answer({ page: [adres("a")], next: "page2" });
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(searchDigitaleAdressen).toHaveBeenCalledTimes(1);
+    expect(fetchWithSysteemId).not.toHaveBeenCalled();
   });
 });
 
