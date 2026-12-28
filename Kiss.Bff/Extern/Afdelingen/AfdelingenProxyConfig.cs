@@ -1,4 +1,5 @@
 ﻿using System.Net.Http.Headers;
+using Kiss.Bff.Config;
 using Kiss.Bff.Config.Permissions;
 using Yarp.ReverseProxy.Transforms;
 
@@ -31,14 +32,23 @@ namespace Kiss.Bff.Afdelingen
 
         public ValueTask ApplyRequestTransform(RequestTransformContext context)
         {
-            ApplyHeaders(context.ProxyRequest.Headers, context.HttpContext.User);
-            var request = context.HttpContext.Request;
-            var isObjectsEndpoint = request.Path.Value?.AsSpan().TrimEnd('/').EndsWith("objects") ?? false;
-            if (request.Method == HttpMethods.Get && isObjectsEndpoint)
+            // only read the list of objects; the frontend never writes here
+            if (!ObjectsApiRequestGuard.TryAllow(context, Route, allowObjectById: false, HttpMethods.Get))
             {
-                context.Query.Collection["type"] = new(ObjectTypeUrl);
+                return new ValueTask();
             }
-            return new();
+            else
+            {
+                ApplyHeaders(context.ProxyRequest.Headers, context.HttpContext.User);
+                var request = context.HttpContext.Request;
+                var isObjectsEndpoint = request.Path.Value?.AsSpan().TrimEnd('/').EndsWith("objects") ?? false;
+                if (request.Method == HttpMethods.Get && isObjectsEndpoint)
+                {
+                    context.Query.Collection["type"] = new(ObjectTypeUrl);
+                }
+
+                return new();
+            }
         }
 
         public void ApplyHeaders(HttpRequestHeaders headers, System.Security.Claims.ClaimsPrincipal user)

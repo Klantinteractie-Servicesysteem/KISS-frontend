@@ -120,26 +120,48 @@ namespace Microsoft.Extensions.DependencyInjection
 
 
         private static string GetSafeRedirectPath(HttpContext httpContext)
+            => GetSafeRedirectPath(httpContext.Request.Query.TryGetValue("returnUrl", out var values) ? values.FirstOrDefault() : null);
+
+        /// <summary>
+        /// Returns the given path if it is a safe path within this site, otherwise "/".
+        /// Browsers treat "/\host" and "//host" (also with a tab/newline in between) as a different site;
+        /// those forms are therefore rejected, also after percent-encoding has been undone.
+        /// </summary>
+        public static string GetSafeRedirectPath(string? requestedUrl)
         {
-            var redirectPath = "/";
+            const string FallbackPath = "/";
 
-            if (httpContext.Request.Query.TryGetValue("returnUrl", out var returnUrlValues))
+            if (string.IsNullOrEmpty(requestedUrl) || !Uri.TryCreate(requestedUrl, UriKind.Relative, out _))
             {
-                var requestedUrl = returnUrlValues.FirstOrDefault();
+                return FallbackPath;
+            }
 
-                if (!string.IsNullOrEmpty(requestedUrl))
+            foreach (var candidate in new[] { requestedUrl, Uri.UnescapeDataString(requestedUrl) })
+            {
+                if (!candidate.StartsWith('/'))
                 {
-                    if (Uri.TryCreate(requestedUrl, UriKind.Relative, out _))
-                    {
-                        if (requestedUrl.StartsWith("/") && !requestedUrl.StartsWith("//") && !requestedUrl.Contains(".."))
-                        {
-                            redirectPath = requestedUrl;
-                        }
-                    }
+                    return FallbackPath;
+                }
+
+                if (candidate.StartsWith("//") || candidate.StartsWith("/\\"))
+                {
+                    return FallbackPath;
+                }
+
+                if (candidate.Contains('\\') || candidate.Contains(".."))
+                {
+                    return FallbackPath;
+                }
+
+                if (candidate.Any(char.IsControl))
+                {
+                    return FallbackPath;
                 }
             }
-            return redirectPath;
+
+            return requestedUrl;
         }
+        
         public static IServiceCollection AddKissAuth(this IServiceCollection services,
             Action<KissAuthOptions> setOptions)
         {
@@ -387,7 +409,7 @@ namespace Microsoft.Extensions.DependencyInjection
             }
         }
 
-        public static Task HandleLoggedOut<TOptions>(RedirectContext<TOptions> ctx)
+        private static Task HandleLoggedOut<TOptions>(RedirectContext<TOptions> ctx)
             where TOptions : AuthenticationSchemeOptions
         {
             if (ctx.Request.Headers.ContainsKey("is-api"))

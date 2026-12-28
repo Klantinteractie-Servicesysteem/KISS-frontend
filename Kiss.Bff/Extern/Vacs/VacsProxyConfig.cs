@@ -1,4 +1,5 @@
 ﻿using System.Net.Http.Headers;
+using Kiss.Bff.Config;
 using Kiss.Bff.Config.Permissions;
 using Microsoft.AspNetCore.Authorization;
 using Yarp.ReverseProxy.Transforms;
@@ -45,8 +46,15 @@ namespace Kiss.Bff.Vacs
         public string TypeVersion { get; }
         public RequirePermissionTo[]? RequirePermissions => [RequirePermissionTo.vacsbeheer];
 
-        public async ValueTask ApplyRequestTransform(RequestTransformContext context)
+        public ValueTask ApplyRequestTransform(RequestTransformContext context)
         {
+            // only the objects endpoints that vac management uses
+            if (!ObjectsApiRequestGuard.TryAllow(context, Route, allowObjectById: true,
+                    HttpMethods.Get, HttpMethods.Post, HttpMethods.Put, HttpMethods.Delete))
+            {
+                return new ValueTask();
+            }
+
             ApplyHeaders(context.ProxyRequest.Headers);
 
             var request = context.HttpContext.Request;
@@ -55,6 +63,8 @@ namespace Kiss.Bff.Vacs
             {
                 context.Query.Collection["type"] = new(ObjectTypeUrl);
             }
+
+            return new ValueTask();
         }
 
         public void ApplyHeaders(HttpRequestHeaders headers)

@@ -234,7 +234,7 @@ settings:
     # @section -- Elasticsearch
     bulkHttpTimeoutMinutes: 10
 
-    # -- (bool) Controls whether SSL certificate verification is enabled. Defaults to false because elasticsearch clusters are often internal and use self-signed certificates.<br/>Only used by the website crawler and the index template hook, there is no environment variable for this setting.
+    # -- (bool) Controls whether SSL certificate verification is enabled for the Bff, the sync jobs, the website crawler and the index template hook. Defaults to false because elasticsearch clusters are often internal and use self-signed certificates. Set to true when Elasticsearch has a certificate issued by a trusted CA.<br/>Env: `ELASTIC_SSL_VERIFY`
     # @section -- Elasticsearch
     sslVerify: false
 

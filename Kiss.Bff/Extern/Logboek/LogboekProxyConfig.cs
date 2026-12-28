@@ -1,4 +1,5 @@
 ﻿using System.Net.Http.Headers;
+using Kiss.Bff.Config;
 using Yarp.ReverseProxy.Transforms;
 
 namespace Kiss.Bff.Extern.Logboek
@@ -33,23 +34,24 @@ namespace Kiss.Bff.Extern.Logboek
         {
             var request = context.HttpContext.Request;
 
-            if (request.Method != HttpMethods.Get)
+            // only allow GET on the list of objects: the client will by definition never create a logbook entry,
+            // and it never reads a single object by id. Anything else gets a 404 and is not forwarded.
+            if (!ObjectsApiRequestGuard.TryAllow(context, Route, allowObjectById: false, HttpMethods.Get))
             {
-                // only allow get, the client will by definition never create a logbook entry
-                context.HttpContext.Response.StatusCode = StatusCodes.Status404NotFound;
                 return new();
             }
-
-            ApplyHeaders(context.ProxyRequest.Headers);
-
-            var isObjectsEndpoint = request.Path.Value?.AsSpan().TrimEnd('/').EndsWith("objects") ?? false;
-            if (isObjectsEndpoint)
+            else
             {
-                context.Query.Collection["type"] = new(ObjectTypeUrl);
-                context.Query.Collection["typeVersion"] = new(TypeVersion);
-            }
+                ApplyHeaders(context.ProxyRequest.Headers);
+                var isObjectsEndpoint = request.Path.Value?.AsSpan().TrimEnd('/').EndsWith("objects") ?? false;
+                if (isObjectsEndpoint)
+                {
+                    context.Query.Collection["type"] = new(ObjectTypeUrl);
+                    context.Query.Collection["typeVersion"] = new(TypeVersion);
+                }
 
-            return new();
+                return new();
+            }
         }
 
         public void ApplyHeaders(HttpRequestHeaders headers)

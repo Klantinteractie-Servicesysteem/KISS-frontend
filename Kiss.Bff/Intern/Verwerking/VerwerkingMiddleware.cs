@@ -37,6 +37,9 @@ namespace Kiss.Bff.Beheer.Verwerking
                         Query = string.Empty
                     }.Uri.ToString();
 
+                    var querySummary = SummarizeQuery(request.RequestUri!.Query);
+                    if (querySummary.Length > 0) apiEndpoint += "?" + querySummary;
+
                     var userId = _user?.GetId();
                     var logging = new VerwerkingsLog { ApiEndpoint = apiEndpoint, Method = request.Method.Method, UserId = userId };
                     await _db.AddAsync(logging, cancellationToken);
@@ -49,6 +52,29 @@ namespace Kiss.Bff.Beheer.Verwerking
                 }
 
                 return result;
+            }
+
+            // Parameters whose value is a case/document URL (no personal data) and that we want
+            // to see again so we can check which case was requested.
+            private static readonly HashSet<string> LoggedValueKeys = new(StringComparer.OrdinalIgnoreCase) { "zaak", "informatieobject" };
+
+            /// <summary>
+            /// Records WHICH parameters were used (so that, for example, a search on BSN is visible),
+            /// but not their value, unless it is a case URL.
+            /// </summary>
+            internal static string SummarizeQuery(string? query)
+            {
+                if (string.IsNullOrEmpty(query)) return string.Empty;
+
+                var parsed = System.Web.HttpUtility.ParseQueryString(query);
+                var parts = new List<string>();
+
+                foreach (var key in parsed.AllKeys.Where(k => !string.IsNullOrEmpty(k)).Distinct(StringComparer.OrdinalIgnoreCase))
+                {
+                    parts.Add(LoggedValueKeys.Contains(key!) ? $"{key}={parsed[key]}" : key!);
+                }
+
+                return string.Join("&", parts);
             }
         }
     }
