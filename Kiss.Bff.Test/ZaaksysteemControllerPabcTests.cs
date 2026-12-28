@@ -331,6 +331,23 @@ namespace Kiss.Bff.Test
             Assert.IsFalse(json.TryGetProperty("previous", out _));
         }
 
+        [TestMethod]
+        public async Task ZakenList_ForwardsOnlyAllowedParameters()
+        {
+            // expand would inline related cases and their rollen, without a PABC check on those cases
+            var z = CreateZaaksysteem();
+            const string bsn = "rol__betrokkeneIdentificatie__natuurlijkPersoon__inpBsn=999990408";
+            var query = $"?{bsn}&ordering=-startdatum&identificatie=ZAAK%201%26expand%3Drollen&page=2"
+                + "&expand=hoofdzaak.rollen,deelzaken.rollen&Expand=rollen&onbekend=1";
+
+            await CreateController(z, true, query).GetZakenList("sys", default);
+
+            var forwarded = new Uri(z.Requests.Single()).Query.TrimStart('?').Split('&');
+            CollectionAssert.AreEquivalent(
+                new[] { bsn, "ordering=-startdatum", "identificatie=ZAAK%201%26expand%3Drollen", "page=2" },
+                forwarded);
+        }
+
         // ---------- URL-helper ----------
 
         [TestMethod]

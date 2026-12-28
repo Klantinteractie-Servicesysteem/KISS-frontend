@@ -24,7 +24,7 @@ namespace Kiss.Bff.Extern.ZaakGerichtWerken.Zaaksysteem
 
             try
             {
-                var zakenUrl = $"{config.ZakenBaseUrl.TrimEnd('/')}/zaken{Request.QueryString.Value ?? ""}";
+                var zakenUrl = $"{config.ZakenBaseUrl.TrimEnd('/')}/zaken{BuildZakenListQuery(Request.Query)}";
                 var zakenResponse = await zaaksysteemClient.GetAsync<ZakenPaginatedResponse>(zakenUrl, User, config, cancellationToken);
 
                 var zaaktypeByUrl = await FetchZaaktypenAsync(config, zakenResponse.Results, cancellationToken);
@@ -53,6 +53,20 @@ namespace Kiss.Bff.Extern.ZaakGerichtWerken.Zaaksysteem
                     ContentType = ex.ContentType
                 };
             }
+        }
+
+        /// <summary>
+        /// Only forwards the filters that the frontend uses. Other parameters, in particular <c>expand</c>, are
+        /// dropped: that would add related cases and their rollen to the response, without a PABC check on those.
+        /// </summary>
+        private static string BuildZakenListQuery(IQueryCollection query)
+        {
+            var parameters = query
+                .Where(p => p.Key is "identificatie" or "ordering" or "page" || p.Key.StartsWith("rol__", StringComparison.Ordinal))
+                .SelectMany(p => p.Value, (p, value) => $"{Uri.EscapeDataString(p.Key)}={Uri.EscapeDataString(value ?? "")}")
+                .ToList();
+
+            return parameters.Count == 0 ? "" : "?" + string.Join('&', parameters);
         }
 
         /// <summary>
