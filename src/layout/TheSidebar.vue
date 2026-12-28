@@ -18,7 +18,9 @@
         v-if="contactmomentStore.huidigContactmoment"
       >
         <div class="contactmoment-header">
-          <current-contactmoment-info />
+          <beller-herkenning>
+            <current-contactmoment-info />
+          </beller-herkenning>
           <contactmoment-vragen-menu />
         </div>
         <div class="notitie-tabs">
@@ -85,6 +87,7 @@ import {
 import { TabList, TabListItem } from "@/components/tabs";
 import { useUserStore } from "@/stores/user";
 import ContactmomentCanceller from "@/features/contact/contactmoment/ContactmomentCanceller.vue";
+import BellerHerkenning from "@/features/contact/beller-herkenning/BellerHerkenning.vue";
 
 enum NotitieTabs {
   Regulier = "Reguliere notitie",

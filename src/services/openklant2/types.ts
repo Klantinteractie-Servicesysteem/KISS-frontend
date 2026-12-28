@@ -5,6 +5,7 @@ export type DigitaalAdresApiViewModel = {
   soortDigitaalAdres?: DigitaalAdresTypes;
   omschrijving?: string;
   isStandaardAdres?: boolean;
+  verstrektDoorPartij?: { uuid: string } | null;
 };
 
 export type DigitaalAdresExpandedApiViewModel = DigitaalAdresApiViewModel & {
@@ -206,6 +207,7 @@ export enum PartijTypes {
 
 export type Partij = {
   nummer?: string;
+  soortPartij?: PartijTypes;
   uuid: string;
   url: string;
   partijIdentificatie: {

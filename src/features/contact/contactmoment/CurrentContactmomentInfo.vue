@@ -5,7 +5,7 @@
       message="Let op, je hebt het contactverzoek niet afgerond. Als je dit contactmoment afsluit, wordt het contactverzoek niet verstuurd."
     />
     <header>
-      <h2>{{ klantInfo?.name || "Onbekend" }}</h2>
+      <h2>{{ klantInfo?.name || geenKlantTitel }}</h2>
     </header>
   </article>
 </template>
@@ -60,6 +60,12 @@ const klantInfo = computed(() =>
   contactmomentStore.huidigContactmoment
     ? activeKlantInCurrentVraag(contactmomentStore.huidigContactmoment)
     : undefined,
+);
+
+const geenKlantTitel = computed(() =>
+  contactmomentStore.huidigContactmoment?.bellerHerkenning
+    ? "Nog geen beller gekoppeld"
+    : "Onbekend",
 );
 </script>
 

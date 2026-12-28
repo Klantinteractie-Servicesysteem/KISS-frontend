@@ -15,6 +15,8 @@
   <form v-else class="afhandeling" @submit.prevent="submit">
     <utrecht-heading :level="1" modelValue>Afhandeling</utrecht-heading>
 
+    <beller-herkenning />
+
     <application-message
       v-if="errorMessage != ''"
       messageType="error"
@@ -499,6 +501,7 @@ import {
 } from "@/services/openklant/service";
 import MaxLengthTextArea from "../components//MaxLengthTextArea.vue";
 import ContactmomentCanceller from "./ContactmomentCanceller.vue";
+import BellerHerkenning from "../beller-herkenning/BellerHerkenning.vue";
 import { fetchLoggedIn, useLoader } from "@/services";
 
 const router = useRouter();
