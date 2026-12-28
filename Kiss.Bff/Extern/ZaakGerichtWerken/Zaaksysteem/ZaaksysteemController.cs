@@ -131,7 +131,7 @@ namespace Kiss.Bff.Extern.ZaakGerichtWerken.Zaaksysteem
                 // 1. fetch the status
                 var status = await zaaksysteemClient.GetAsync<JsonElement>($"{config.ZakenBaseUrl.TrimEnd('/')}/statussen/{uuid}", User, config, cancellationToken);
 
-                // 2. check the zaaktype of the zaak the status belongs to
+                // 2. check authorization based on the zaaktype of the related zaak
                 if (IsPabcActive(config) && await CheckZaakAccessAsync(config, GetZaakIdOfStatus(status), cancellationToken) is { } noAccess)
                 {
                     return noAccess;
