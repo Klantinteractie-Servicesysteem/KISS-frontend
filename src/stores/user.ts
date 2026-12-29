@@ -19,7 +19,8 @@ export type Permission =
   | "berichtenread"
   | "berichtenbeheer"
   | "vacsread"
-  | "vacsbeheer";
+  | "vacsbeheer"
+  | "zoekinstellingenbeheer";
 
 // Any of these permissions is required to see the beheer tab.
 export const BEHEER_TAB_PERMISSIONS: Permission[] = [
@@ -30,6 +31,7 @@ export const BEHEER_TAB_PERMISSIONS: Permission[] = [
   "contactformulierenbeheer",
   "berichtenbeheer",
   "vacsbeheer",
+  "zoekinstellingenbeheer",
 ];
 
 export type User = {

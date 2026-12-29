@@ -9,21 +9,51 @@
     {
         private const int PageSize = 10;
 
-        public static object BuildGlobalSearchQuery(SearchRequest request, string[] fields, string[] excludedSourceFields)
+        public static object BuildGlobalSearchQuery(SearchRequest request, string[] fields, string[] excludedSourceFields, int precision = SearchPrecision.Default, IReadOnlyDictionary<string, double>? sourceWeights = null)
         {
             var page = Math.Max(1, request.Page);
+            var settings = SearchPrecision.For(precision);
 
-            var multiMatch = new
+            object MultiMatch(string query, string? minimumShouldMatch)
             {
-                multi_match = new
+                var multiMatch = new Dictionary<string, object> { ["query"] = query };
+                if (minimumShouldMatch != null) multiMatch["minimum_should_match"] = minimumShouldMatch;
+                if (settings.Fuzzy) multiMatch["fuzziness"] = "AUTO";
+                multiMatch["type"] = "best_fields";
+                multiMatch["fields"] = fields;
+                return new { multi_match = multiMatch };
+            }
+
+            // terms without letters or digits (e.g. "!") are removed by the analyzers, so they could never match
+            var terms = request.Query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
+                .Where(t => t.Any(char.IsLetterOrDigit))
+                .ToArray();
+            object shouldBool;
+            if (settings.TermsInSameField || terms.Length == 0)
+            {
+                shouldBool = new { should = new[] { MultiMatch(request.Query, settings.MinimumShouldMatch) } };
+            }
+            else
+            {
+                // Every term is matched on its own, so terms can be found in different fields.
+                // The analyzers can also drop terms (e.g. stopwords), which makes such a term impossible to match.
+                // The level 7 query is therefore an alternative, so a loose level never finds less than level 7.
+                shouldBool = new
                 {
-                    query = request.Query,
-                    minimum_should_match = "100%",
-                    fuzziness = "AUTO",
-                    type = "best_fields",
-                    fields,
-                }
-            };
+                    should = new object[]
+                    {
+                        new
+                        {
+                            @bool = new
+                            {
+                                should = terms.Select(t => MultiMatch(t, null)).ToArray(),
+                                minimum_should_match = settings.MinimumShouldMatch,
+                            }
+                        },
+                        MultiMatch(request.Query, SearchPrecision.For(SearchPrecision.Default).MinimumShouldMatch),
+                    },
+                };
+            }
 
             // matches the original App Search template shape:
             //   bool.must.bool.must.[bool.should.[multi_match]]
@@ -39,7 +69,7 @@
                             {
                                 new
                                 {
-                                    @bool = new { should = new[] { multiMatch } }
+                                    @bool = shouldBool
                                 }
                             }
                         }
@@ -47,23 +77,35 @@
                 }
             };
 
+            var completion = new Dictionary<string, object>
+            {
+                ["field"] = "_completion",
+                ["skip_duplicates"] = true,
+            };
+            if (settings.Fuzzy) completion["fuzzy"] = new { };
+
+            // the base boost of 10 applies to every index; sources with their own weight are listed
+            // first, so they take precedence over the "*" fallback
+            const int BaseIndexBoost = 10;
+            var indicesBoost = (sourceWeights ?? new Dictionary<string, double>())
+                .Where(kv => kv.Value != SearchSourceWeight.Default)
+                .OrderBy(kv => kv.Key, StringComparer.Ordinal)
+                .Select(kv => new Dictionary<string, double> { [kv.Key] = kv.Value * BaseIndexBoost })
+                .Append(new Dictionary<string, double> { ["*"] = BaseIndexBoost })
+                .ToArray();
+
             return new
             {
                 from = (page - 1) * PageSize,
                 size = PageSize,
                 _source = new { excludes = excludedSourceFields },
-                indices_boost = new[] { new Dictionary<string, int> { ["*"] = 10 } },
+                indices_boost = indicesBoost,
                 suggest = new
                 {
                     suggestions = new
                     {
                         prefix = request.Query,
-                        completion = new
-                        {
-                            field = "_completion",
-                            skip_duplicates = true,
-                            fuzzy = new { },
-                        }
+                        completion
                     }
                 },
                 query = baseQuery,

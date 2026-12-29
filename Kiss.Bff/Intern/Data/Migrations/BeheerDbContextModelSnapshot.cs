@@ -244,6 +244,42 @@ namespace Kiss.Bff.NieuwsEnWerkinstructies.Migrations
                     b.ToTable("Kanalen");
                 });
 
+            modelBuilder.Entity("Kiss.Bff.Intern.Zoeken.ZoekBronInstelling", b =>
+                {
+                    b.Property<string>("Index")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<DateTimeOffset?>("DateUpdated")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<double>("Weight")
+                        .HasColumnType("double precision");
+
+                    b.HasKey("Index");
+
+                    b.ToTable("ZoekBronInstellingen");
+                });
+
+            modelBuilder.Entity("Kiss.Bff.Intern.Zoeken.ZoekInstelling", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("DateUpdated")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Precision")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ZoekInstellingen", t =>
+                        {
+                            t.HasCheckConstraint("CK_ZoekInstellingen_Singleton", "\"Id\" = 1");
+                        });
+                });
+
             modelBuilder.Entity("Kiss.Bff.NieuwsEnWerkinstructies.Data.Entities.Bericht", b =>
                 {
                     b.Property<int>("Id")
