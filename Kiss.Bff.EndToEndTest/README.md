@@ -17,3 +17,12 @@ These tests are scheduled to run on Github Actions. An html report and the Playw
   }
 }
 ```
+
+### VAC fixture for Afdeling prefill
+
+Scenario 4b uses a persistent VAC with the question
+`This VAC has a property afdelingNaam with Upper Case N` and an
+`afdelingNaam` of `Advies, support en kennis (ASK)`. The department must
+also exist in the Afdelingen register. Provision the VAC in the test
+environment and ensure the VAC sync has indexed it before running the test.
+The test does not create or delete this shared fixture.

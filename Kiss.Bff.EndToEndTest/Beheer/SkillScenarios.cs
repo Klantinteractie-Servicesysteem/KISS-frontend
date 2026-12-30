@@ -24,9 +24,9 @@ namespace Kiss.Bff.EndToEndTest.Beheer
         }
 
         [TestMethod("2. Add a New Skill")]
-        [DataRow("Automation Skill")]
-        public async Task AddNewSkill(string skillName)
+        public async Task AddNewSkill()
         {
+            var skillName = $"Automation Skill {Guid.NewGuid():N}";
             Skill skill = null;
 
             try

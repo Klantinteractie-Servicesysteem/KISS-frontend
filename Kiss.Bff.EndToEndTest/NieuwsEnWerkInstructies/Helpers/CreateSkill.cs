@@ -31,7 +31,7 @@ namespace Kiss.Bff.EndToEndTest.NieuwsEnWerkInstructies.Helpers
                 await opslaanKnop.ClickAsync();
             }
 
-            await page.GetByRole(AriaRole.Listitem).Filter(new () { HasText = skillName }).WaitForAsync();
+            await page.GetByRole(AriaRole.Link, new() { Name = skillName, Exact = true }).WaitForAsync();
             return new(page)
             {
                 Naam = skillName
@@ -51,7 +51,8 @@ namespace Kiss.Bff.EndToEndTest.NieuwsEnWerkInstructies.Helpers
             await Page.NavigateToSkillsBeheer();
 
             // Step 2: Locate the skill listitem by its name
-            var skillLocator = Page.GetByRole(AriaRole.Listitem).Filter(new() { HasText = Naam });
+            var skillLocator = Page.GetByRole(AriaRole.Listitem)
+                .Filter(new() { Has = Page.GetByRole(AriaRole.Link, new() { Name = Naam, Exact = true }) });
 
             // Step 3: Locate the delete button within the listitem
             var deleteButton = skillLocator.GetByRole(AriaRole.Button).And(skillLocator.GetByTitle("Verwijderen"));
