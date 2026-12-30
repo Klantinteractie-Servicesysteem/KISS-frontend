@@ -114,12 +114,33 @@ namespace Kiss.Bff.EndToEndTest
                     s_uniqueOtpHelper ?? throw new InvalidOperationException("TOTP helper not initialized"));
 
                 await loginHelper.LoginAsync();
+                await WaitForSignedInAppAsync(Page);
             }
             catch (Exception ex)
             {
                 throw new InvalidOperationException(
                     $"Azure AD authentication failed. Check your test credentials and ensure the application is accessible. " +
                     $"Error: {ex.Message}", ex);
+            }
+        }
+
+        /// <summary>
+        /// The login flow can finish while the identity provider is still redirecting back to the app.
+        /// Navigating away at that moment leaves the first test without a session, so wait until the app
+        /// shows that we are signed in. If it doesn't, go through the entry page once more.
+        /// </summary>
+        private static async Task WaitForSignedInAppAsync(IPage page)
+        {
+            var uitloggenLink = page.GetByRole(AriaRole.Link, new() { Name = "Uitloggen" });
+
+            try
+            {
+                await uitloggenLink.WaitForAsync(new() { Timeout = 30_000 });
+            }
+            catch (TimeoutException)
+            {
+                await EnsureIcattSelectedAsync(page);
+                await uitloggenLink.WaitForAsync();
             }
         }
 

@@ -220,6 +220,10 @@ namespace Kiss.Bff.EndToEndTest.AnonymousContactmomentBronnen
 
             await Page.CreateNewContactmomentAsync();
 
+            await Step("And filters the search on the kennisbank source");
+
+            await Page.FilterSearchOnKennisbankAsync();
+
             await Step("And enters 'andere achternaam gebruiken' in the search field in Search pane");
 
             const string searchTerm = "andere achternaam gebruiken";
