@@ -401,7 +401,7 @@ namespace Kiss.Bff.EndToEndTest.VraagScenarios
 
             await Page.WaitForLoadStateAsync(LoadState.DOMContentLoaded);
 
-            await Page.GetByRole(AriaRole.Link, new() { Name = "Kennisbank Kind erkennen" }).ClickAsync();
+            await Page.GetByRole(AriaRole.Link, new() { Name = "Kennisbank Kind erkennen", Exact = true }).First.ClickAsync();
 
             await Step("And navigate to BijZonderheden section ");
             await Page.GetByRole(AriaRole.Link, new() { Name = "Bijzonderheden" }).ClickAsync();

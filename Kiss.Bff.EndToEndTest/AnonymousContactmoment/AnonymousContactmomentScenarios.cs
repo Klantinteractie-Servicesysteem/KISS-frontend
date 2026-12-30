@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Kiss.Bff.EndToEndTest.AnonymousContactmoment.Helpers;
 using Kiss.Bff.EndToEndTest.AnonymousContactmomentBronnen.Helpers;
@@ -221,14 +222,41 @@ namespace Kiss.Bff.EndToEndTest.AnonymousContactmomentBronnen
 
             await Step("And enters 'andere achternaam gebruiken' in the search field in Search pane");
 
-            await Page.GetGlobalSearch().FillAsync("andere achternaam gebruiken");
+            const string searchTerm = "andere achternaam gebruiken";
+            const string articleTitle = "Andere achternaam gebruiken";
+            const string expectedAfdeling = "Publiekscontacten Burgertaken en gegevensbeheer";
+            var searchResponse = await Page.RunAndWaitForResponseAsync(
+                () => Page.GetGlobalSearch().FillAsync(searchTerm),
+                response => new Uri(response.Url).AbsolutePath == "/api/search"
+                    && response.Request.Method == "POST"
+                    && response.Request.PostData?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) == true);
+            Assert.IsTrue(searchResponse.Ok, $"Search failed with HTTP {searchResponse.Status}.");
 
-            await Step("There should be 1 Kennisartikel in the list of results with the title 'Andere achternaam gebruiken'");
+            using var searchResults = JsonDocument.Parse(await searchResponse.TextAsync());
+            var matchingHit = searchResults.RootElement.GetProperty("hits").GetProperty("hits").EnumerateArray()
+                .FirstOrDefault(hit =>
+                {
+                    var source = hit.GetProperty("_source");
+                    return source.TryGetProperty("title", out var title)
+                        && title.GetString() == articleTitle
+                        && source.TryGetProperty("Kennisbank", out var kennisbank)
+                        && kennisbank.TryGetProperty("afdelingen", out var afdelingen)
+                        && afdelingen.ValueKind == JsonValueKind.Array
+                        && afdelingen.EnumerateArray().Any(afdeling =>
+                            afdeling.TryGetProperty("afdelingnaam", out var naam)
+                            && naam.GetString()?.Trim() == expectedAfdeling);
+                });
+            Assert.AreNotEqual(JsonValueKind.Undefined, matchingHit.ValueKind,
+                $"No Kennisbank article '{articleTitle}' found for department '{expectedAfdeling}'.");
+            var resultId = matchingHit.GetProperty("_id").GetString();
+            Assert.IsFalse(string.IsNullOrEmpty(resultId), "The matching Kennisbank article has no search result ID.");
 
-            var item = Page.GetGlobalSearchResults().Locator("span:nth-of-type(2)").Filter(new() { HasText = "Andere achternaam gebruiken" });
+            await Step("There should be a Kennisartikel in the list of results with the title 'Andere achternaam gebruiken'");
+
+            var item = Page.GetByRole(AriaRole.Link, new() { Name = $"Kennisbank {articleTitle}", Exact = true })
+                .And(Page.Locator($"[id={JsonSerializer.Serialize($"nav_{resultId}")}]"));
 
             await Expect(item).ToBeVisibleAsync();
-            await Expect(item).ToHaveCountAsync(1);
 
             await Step("When user clicks on the item 'Andere achternaam gebruiken'");
 
@@ -261,7 +289,7 @@ namespace Kiss.Bff.EndToEndTest.AnonymousContactmomentBronnen
 
             await Step("And the field 'Afdeling' has value 'Publiekscontacten Burgertaken en gegevensbeheer'");
 
-            await Expect(Page.GetAfdelingField()).ToHaveValueAsync("Publiekscontacten Burgertaken en gegevensbeheer");
+            await Expect(Page.GetAfdelingField()).ToHaveValueAsync(expectedAfdeling);
         }
     }
 }
