@@ -177,8 +177,13 @@ onMounted(async () => {
       showError();
       return;
     }
-    precision.value = (await settings.json()).precision;
-    sources.value = await bronnen.json();
+    // parse both before assigning, so a partial load can't show the save form
+    const [settingsBody, sourcesBody] = await Promise.all([
+      settings.json(),
+      bronnen.json(),
+    ]);
+    precision.value = settingsBody.precision;
+    sources.value = sourcesBody;
   } catch {
     showError();
   } finally {

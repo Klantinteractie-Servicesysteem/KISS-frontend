@@ -122,6 +122,14 @@ namespace Kiss.Bff.Test
         }
 
         [TestMethod]
+        public void UniqueSources_RejectsNullEntries()
+        {
+            var attribute = new UniqueSourcesAttribute();
+
+            Assert.IsFalse(attribute.IsValid(new ZoekBronWeightModel[] { null! }));
+        }
+
+        [TestMethod]
         public async Task Put_WithWeightOutOfRange_ReturnsBadRequestAndKeepsStoredWeights()
         {
             await Seed(("search-vac", 2));
