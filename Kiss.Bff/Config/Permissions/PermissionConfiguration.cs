@@ -51,7 +51,8 @@ namespace Kiss.Bff.Config.Permissions
                 RequirePermissionTo.kanalenread,
                 RequirePermissionTo.kanalenbeheer,
                 RequirePermissionTo.contactformulierenread,
-                RequirePermissionTo.contactformulierenbeheer]);
+                RequirePermissionTo.contactformulierenbeheer,
+                RequirePermissionTo.zoekinstellingenbeheer]);
             _permissionsByRole[beheerderRole] = beheerderPermissions;
 
             var kcmPermissions = new HashSet<RequirePermissionTo>([

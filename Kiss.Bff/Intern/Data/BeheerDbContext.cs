@@ -4,6 +4,7 @@ using Kiss.Bff.Beheer.Verwerking;
 using Kiss.Bff.Intern.ContactmomentDetails.Data.Entities;
 using Kiss.Bff.Intern.ContactverzoekenVragensets;
 using Kiss.Bff.Intern.Kanalen.Data.Entities;
+using Kiss.Bff.Intern.Zoeken;
 using Kiss.Bff.NieuwsEnWerkinstructies.Data.Entities;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -62,8 +63,23 @@ namespace Kiss.Bff.Beheer.Data
                 k.Property(p => p.Naam).IsRequired();
 
             });
+
+            modelBuilder.Entity<ZoekInstelling>(z =>
+            {
+                z.HasKey(p => p.Id);
+                z.Property(p => p.Id).ValueGeneratedNever();
+                z.ToTable(t => t.HasCheckConstraint("CK_ZoekInstellingen_Singleton", "\"Id\" = 1"));
+            });
+
+            modelBuilder.Entity<ZoekBronInstelling>(z =>
+            {
+                z.HasKey(p => p.Index);
+                z.Property(p => p.Index).HasMaxLength(255);
+            });
         }
 
+        public DbSet<ZoekBronInstelling> ZoekBronInstellingen { get; set; } = null!;
+        public DbSet<ZoekInstelling> ZoekInstellingen { get; set; } = null!;
         public DbSet<Bericht> Berichten { get; set; } = null!;
         public DbSet<Skill> Skills { get; set; } = null!;
         public DbSet<BerichtGelezen> Gelezen { get; set; } = null!;
