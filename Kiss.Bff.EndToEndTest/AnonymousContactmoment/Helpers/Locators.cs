@@ -6,6 +6,15 @@ namespace Kiss.Bff.EndToEndTest.AnonymousContactmomentBronnen.Helpers
     public static class Locators
     {
         // During development, it is essential to include the ARIA role to ensure the element is located accurately, rather than relying on the class name.
+        /// <summary>
+        /// Limits the search to the kennisbank source, so that results from other sources
+        /// cannot push a kennisartikel off the first page.
+        /// </summary>
+        public static Task FilterSearchOnKennisbankAsync(this IPage page)
+        {
+            return page.GetByRole(AriaRole.Checkbox, new() { Name = "kennisbank", Exact = true }).CheckAsync();
+        }
+
         public static ILocator GetGlobalSearch(this IPage page)
         {
             return page.Locator(".contactmomentLoopt").GetByRole(AriaRole.Combobox);

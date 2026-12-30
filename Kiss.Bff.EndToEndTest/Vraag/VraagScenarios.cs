@@ -387,6 +387,10 @@ namespace Kiss.Bff.EndToEndTest.VraagScenarios
 
             await Page.GetNieuwContactmomentButton().ClickAsync();
 
+            await Step("And filters the search on the kennisbank source");
+
+            await Page.FilterSearchOnKennisbankAsync();
+
             await Step("And enters “Kind erkennen” in the search field in the Search pane");
 
             var searchInput = Page.Locator("#global-search-input");
@@ -395,11 +399,7 @@ namespace Kiss.Bff.EndToEndTest.VraagScenarios
             await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
             await searchInput.FillAsync("Kind erkennen");
 
-            await Step("And clicks on the first result in the list");
-
-            await Page.GetByText("Kind erkennen").First.ClickAsync();
-
-            await Page.WaitForLoadStateAsync(LoadState.DOMContentLoaded);
+            await Step("And clicks on the kennisartikel “Kind erkennen” in the list");
 
             await Page.GetByRole(AriaRole.Link, new() { Name = "Kennisbank Kind erkennen", Exact = true }).First.ClickAsync();
 
