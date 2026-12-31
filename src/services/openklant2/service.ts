@@ -173,17 +173,20 @@ export function searchDigitaleAdressen({
   adres,
   page = 1,
   expand = [],
+  signal,
 }: {
   systeemId: string;
   adres: string;
   page: number;
   expand: DigitaleAdressenExpand[];
+  signal?: AbortSignal;
 }) {
   const params = new URLSearchParams({ adres, page: page.toString() });
   expand?.length && params.set("expand", expand.join(","));
   return fetchWithSysteemId(
     systeemId,
     klantinteractiesDigitaleadressen + "?" + params,
+    { signal },
   )
     .then(throwIfNotOk)
     .then(parseJson)
@@ -1058,9 +1061,7 @@ async function mapPartijToKlant(
     const standaardAdressen = adressen.filter((x) => x.isStandaardAdres);
     const overigeAdressen = adressen.filter((x) => !x.isStandaardAdres);
 
-    return [...standaardAdressen, ...overigeAdressen].map(
-      (x) => x.adres || "",
-    );
+    return [...standaardAdressen, ...overigeAdressen].map((x) => x.adres || "");
   };
 
   const getIdentificator = (type: { codeSoortObjectId: CodeSoortObjectId }) =>

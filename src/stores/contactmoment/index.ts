@@ -18,6 +18,7 @@ import type {
 import { fetchVragenSets } from "@/features/contact/contactverzoek/formulier/service";
 import { nanoid } from "nanoid";
 import type { BedrijfIdentifier } from "@/services/openklant1";
+import type { BellerHerkenning } from "@/features/contact/beller-herkenning/service";
 
 export type ContactmomentZaak = {
   zaak: ZaakDetails;
@@ -161,6 +162,7 @@ export interface ContactmomentState {
   session: Session;
   route: string;
   telefoonnummerFromUrl?: string;
+  bellerHerkenning?: BellerHerkenning;
 }
 
 function getTelefoonnummerVoorContactverzoek(
